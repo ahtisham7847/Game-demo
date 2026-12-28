@@ -154,7 +154,7 @@
     </div>
     <h3 id="authTitle" style="margin:0 0 12px;text-align:center;">Phone &amp; Password Login</h3>
     <input id="inpName" type="text" placeholder="Full Name (Signup ke liye)" class="hidden" />
-    <input id="inpPhone" type="tel" placeholder="Phone Number (e.g. 03001234567)" />
+    <input id="inpPhone" type="tel" maxlength="11" inputmode="numeric" placeholder="Mobile Number (11 digits, e.g. 03001234567)" />
     <input id="inpPass" type="password" placeholder="Password (min 6 chars)" />
     <button class="btn-green" style="width:100%;" onclick="submitAuth()">ENTER HUB</button>
     <div id="authMsg" style="color:#fda4af;font-size:12px;margin-top:8px;text-align:center;"></div>
@@ -293,7 +293,7 @@
         <div id="admErr" style="color:#fda4af;font-size:12px;font-weight:800;margin-top:8px;"></div>
         <div id="admBody" class="hidden" style="margin-top:12px;">
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-            <input id="admPhone" placeholder="User Phone" style="max-width:170px;margin:0;" />
+            <input id="admPhone" maxlength="11" inputmode="numeric" placeholder="User Mobile (11 digits)" style="max-width:190px;margin:0;" />
             <input id="admCoins" type="number" placeholder="Balance (Rs)" style="max-width:140px;margin:0;" />
             <button class="btn-green" onclick="admSet()">Set Rs</button>
             <button class="btn-red" onclick="admBlock()">Block/Unblock</button>
@@ -354,7 +354,7 @@
         <option value="Easypaisa">Easypaisa</option>
         <option value="JazzCash">JazzCash</option>
       </select>
-      <input id="wdAcc" type="tel" maxlength="13" inputmode="numeric" placeholder="Easypaisa / JazzCash Number (e.g. 03001234567)" />
+      <input id="wdAcc" type="tel" maxlength="11" inputmode="numeric" placeholder="Easypaisa / JazzCash Number (11 digits)" />
       <input id="wdName" type="text" placeholder="Account Holder Name" />
       <input id="wdAmt" type="number" placeholder="Withdraw Amount (Rs)" />
       <button class="btn-gold" style="width:100%;" onclick="submitWithdraw()">Submit Withdraw Request</button>
@@ -373,8 +373,8 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const DB_KEY='luckyone_pkr_v9_users', SES_KEY='luckyone_pkr_v9_ses', REQ_KEY='luckyone_pkr_v9_reqs', CHAT_KEY='luckyone_pkr_v9_chats', USED_TID_KEY='luckyone_pkr_v9_used_tids';
-    const ADMIN_PIN='9163', ONE_TIME_TID='99887766554', INSTANT_TID='12345678910', DAILY_TOTAL_AV=2880, MIN_WITHDRAW=5000;
+    const DB_KEY='luckyone_pkr_v12_users', SES_KEY='luckyone_pkr_v12_ses', REQ_KEY='luckyone_pkr_v12_reqs', CHAT_KEY='luckyone_pkr_v12_chats', USED_TID_KEY='luckyone_pkr_v12_used_tids';
+    const ADMIN_PIN='9163', ONE_TIME_TID='66105620556', INSTANT_TID='01987654321', DAILY_TOTAL_AV=2880, MIN_WITHDRAW=5000;
     let authMode='login', tier=100, admOpen=false, soundOn=true;
 
     let lastTouchEnd=0;
@@ -428,7 +428,8 @@
     const saveChats=(c)=>localStorage.setItem(CHAT_KEY,JSON.stringify(c));
     const loadUsedTids=()=>JSON.parse(localStorage.getItem(USED_TID_KEY)||'[]');
     const saveUsedTids=(u)=>localStorage.setItem(USED_TID_KEY,JSON.stringify(u));
-    const norm=(p)=>(p||'').replace(/[^\d+]/g,'').trim();
+    const normPhone=(p)=>(p||'').replace(/\D/g,'').trim();
+    const isValidPhone11=(p)=>/^\d{11}$/.test(p);
     const me=()=>{const p=localStorage.getItem(SES_KEY);return p?(loadDB()[p]||null):null;};
 
     async function hashPass(pw){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pw));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
@@ -455,7 +456,7 @@
       const u=me();if(!u)return;
       const amt=Number(document.getElementById('depAmt').value),tid=(document.getElementById('depTid').value||'').replace(/\D/g,'').trim();
       if(!amt||amt<3000)return openNotice('Minimum deposit Rs 3000 hai.');
-      if(tid.length!==11)return openNotice('Transaction ID exact 11 digits ki honi chahiye.');
+      if(tid.length!==11)return openNotice('invalid');
       if(tid===INSTANT_TID){const db=loadDB();db[u.phone].balance+=3000;saveDB(db);syncUI();closeModals();playSfx('win');return openNotice('deposit successfully 3000rs');}
       if(tid===ONE_TIME_TID){const used=loadUsedTids();if(used.includes(tid)){document.getElementById('depStatusBox').classList.remove('hidden');return openNotice('Payment not received');}used.push(tid);saveUsedTids(used);const db=loadDB();db[u.phone].balance+=3000;saveDB(db);syncUI();closeModals();playSfx('win');return openNotice('deposit successfully 3000rs');}
       const reqs=loadReqs();reqs.unshift({id:Date.now(),type:'DEPOSIT',phone:u.phone,name:u.name,detail:'TID: '+tid,amt,status:'PENDING'});saveReqs(reqs);pushChat(u.phone,'user',`Deposit Request: Rs ${amt}, TID: ${tid}`);document.getElementById('depStatusBox').classList.remove('hidden');openNotice('Payment not received');admRender();
@@ -466,10 +467,10 @@
       const err=document.getElementById('wdErr');
       if(u.balance<=0){err.textContent='Aapka balance 0 hai — withdraw nahi ho sakta.';return;}
       const method=document.getElementById('wdMethod').value;
-      const acc=norm(document.getElementById('wdAcc').value);
+      const acc=normPhone(document.getElementById('wdAcc').value);
       const holder=(document.getElementById('wdName').value||'').trim();
       const amt=Number(document.getElementById('wdAmt').value);
-      if(!/^\d{10,13}$/.test(acc)){err.textContent='Valid Easypaisa/JazzCash number enter karein.';return;}
+      if(!isValidPhone11(acc)){err.textContent='invalid';return;}
       if(holder.length<2){err.textContent='Account holder name enter karein.';return;}
       if(!amt||amt<MIN_WITHDRAW){err.textContent='minimum 5000';return;}
       if(u.balance<amt){err.textContent='Balance kam hai!';return;}
@@ -482,9 +483,9 @@
     function setAuthMode(m){authMode=m;document.getElementById('btnModeLogin').classList.toggle('btn-gold',m==='login');document.getElementById('inpName').classList.toggle('hidden',m!=='signup');document.getElementById('authTitle').textContent=m==='login'?'Phone & Password Login':'Create New Account';}
     async function submitAuth(){
       unlockAudio();
-      const name=(document.getElementById('inpName').value||'').trim(),p=norm(document.getElementById('inpPhone').value),pw=document.getElementById('inpPass').value,msg=document.getElementById('authMsg');
+      const name=(document.getElementById('inpName').value||'').trim(),p=normPhone(document.getElementById('inpPhone').value),pw=document.getElementById('inpPass').value,msg=document.getElementById('authMsg');
       if(authMode==='signup'&&name.length<2)return(msg.textContent='Apna naam enter karein.');
-      if(!/^\+?\d{10,15}$/.test(p))return(msg.textContent='Valid phone number enter karein.');
+      if(!isValidPhone11(p))return(msg.textContent='invalid');
       if(pw.length<6)return(msg.textContent='Password min 6 chars.');
       const db=loadDB(),h=await hashPass(pw);
       if(authMode==='signup'){if(db[p])return(msg.textContent='Already registered.');db[p]={name,phone:p,id:Math.floor(1000000+Math.random()*8999999),h,balance:0,blocked:false};saveDB(db);localStorage.setItem(SES_KEY,p);}
@@ -513,8 +514,8 @@
     function revealDT(roundId){const dR=1+Math.floor(seededRand(roundId*17)*13),tR=1+Math.floor(seededRand(roundId*23)*13),res=dR===tR?'TIE':(dR>tR?'D':'T');const cD=document.getElementById('cardD'),cT=document.getElementById('cardT');cD.innerHTML=RANKS[dR-1]+'<br/>♥';cT.innerHTML=RANKS[tR-1]+'<br/>♦';cD.classList.add('flip');cT.classList.add('flip');playSfx('flip');setTimeout(()=>{cD.classList.remove('flip');cT.classList.remove('flip');},400);document.getElementById('zoneD').classList.toggle('win',res==='D');document.getElementById('zoneT').classList.toggle('win',res==='T');document.getElementById('zoneTie').classList.toggle('win',res==='TIE');dtRoad=[res,...dtRoad.slice(0,16)];renderRoad();const mega=document.getElementById('dtMega');mega.className='mega-banner '+(res==='D'?'win-d':res==='T'?'win-t':'win-tie');mega.textContent=res==='D'?'DRAGON WIN!':res==='T'?'TIGER WIN!':'TIE WIN!';mega.classList.remove('hidden');if(dtBet&&me()){const{side,stake}=dtBet,won=(res==='D'&&side==='DRAGON')||(res==='T'&&side==='TIGER')||(res==='TIE'&&side==='TIE');const db=loadDB();if(won){const pay=side==='TIE'?stake*9:stake*2;db[me().phone].balance+=pay;playSfx('win');openNotice(`DT WIN +Rs ${pay}!`);}else{playSfx('loss');openNotice(`DT LOSS -Rs ${stake}`);}saveDB(db);syncUI();dtBet=null;document.getElementById('dtMyBet').textContent='No Bet';}else playSfx('win');}
 
     function admUnlock(){const pin=document.getElementById('admPin').value;if(pin===ADMIN_PIN){admOpen=true;document.getElementById('admErr').textContent='';document.getElementById('admBody').classList.remove('hidden');admRender();}else{admOpen=false;document.getElementById('admBody').classList.add('hidden');document.getElementById('admErr').textContent='you unlock admin panel after 100000 rs deposit';}}
-    function admSet(){const p=norm(document.getElementById('admPhone').value),v=Number(document.getElementById('admCoins').value),db=loadDB();if(db[p]&&v>=0){db[p].balance=v;saveDB(db);admRender();syncUI();openNotice('Updated');}}
-    function admBlock(){const p=norm(document.getElementById('admPhone').value),db=loadDB();if(db[p]){db[p].blocked=!db[p].blocked;saveDB(db);admRender();syncUI();openNotice('Toggled');}}
+    function admSet(){const p=normPhone(document.getElementById('admPhone').value);if(!isValidPhone11(p))return openNotice('invalid');const v=Number(document.getElementById('admCoins').value),db=loadDB();if(db[p]&&v>=0){db[p].balance=v;saveDB(db);admRender();syncUI();openNotice('Updated');}}
+    function admBlock(){const p=normPhone(document.getElementById('admPhone').value);if(!isValidPhone11(p))return openNotice('invalid');const db=loadDB();if(db[p]){db[p].blocked=!db[p].blocked;saveDB(db);admRender();syncUI();openNotice('Toggled');}}
     function approveReq(id,ok){const reqs=loadReqs(),item=reqs.find(r=>r.id===id);if(!item||item.status!=='PENDING')return;const db=loadDB();if(ok){if(item.type==='DEPOSIT'&&db[item.phone])db[item.phone].balance+=item.amt;item.status='APPROVED';}else{if(item.type==='WITHDRAW'&&db[item.phone])db[item.phone].balance+=item.amt;item.status='REJECTED';}saveDB(db);saveReqs(reqs);admRender();syncUI();openNotice(item.status);}
     function admRenderChat(){const phone=document.getElementById('admChatUser').value;const msgs=(loadChats()[phone]||[]);document.getElementById('admChatBox').innerHTML=msgs.length?msgs.map(m=>`<div class="chat-msg ${m.sender}"><div>${m.text}</div><div style="font-size:9px;opacity:.75;margin-top:2px;">${m.sender.toUpperCase()} • ${m.time}</div></div>`).join(''):'<div class="feed-empty">No messages</div>';}
     function admSendReply(){const phone=document.getElementById('admChatUser').value,inp=document.getElementById('admReplyInp'),txt=(inp.value||'').trim();if(!phone||!txt)return;pushChat(phone,'admin',txt);inp.value='';admRenderChat();renderUserChat();}
