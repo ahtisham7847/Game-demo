@@ -173,7 +173,7 @@
         <div class="banner-hero">
           <div>
             <div style="font-size:17px;font-weight:900;">LUCKY ONE PKR LOUNGE</div>
-            <div style="font-size:12px;color:#e2e8f0;">Min Deposit Rs 3000 • 11-Digit TID • 24/7 Support Chat</div>
+            <div style="font-size:12px;color:#e2e8f0;">Daily 2880 Rounds • Easypaisa &amp; JazzCash • 24/7 Support Chat</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn-green" onclick="openModal('deposit')">Easypaisa Deposit</button>
@@ -183,14 +183,14 @@
         <div class="cards-grid">
           <div class="g-card av" onclick="goTab('av')">
             <span class="badge-top">LIVE</span>
-            <span class="badge-right" id="lobbyGameNum">GAME #1 / 2880</span>
+            <span class="badge-right" id="lobbyAvNum">GAME #1 / 2880</span>
             <div style="font-size:50px;margin-bottom:6px;">✈️</div>
             <div class="card-title">AVIATOR PRO</div>
             <div class="card-sub">3 → 2 → 1 → BET NOW • 10s Bet • BET CLOSED</div>
           </div>
           <div class="g-card dt" onclick="goTab('dt')">
             <span class="badge-top">30S</span>
-            <span class="badge-right">1:1 • 8:1</span>
+            <span class="badge-right" id="lobbyDtNum">GAME #1 / 2880</span>
             <div style="font-size:50px;margin-bottom:6px;">🐉🆚🐯</div>
             <div class="card-title">DRAGON TIGER</div>
             <div class="card-sub">3 → 2 → 1 → BET NOW • 10s Bet • Synced All Users</div>
@@ -248,7 +248,7 @@
       <section id="tabDt" class="panel hidden">
         <div class="head-row">
           <button class="back-btn" onclick="goTab('lobby')">⬅ Lobby</button>
-          <strong id="dtRoundLabel" style="font-size:13px;">DRAGON TIGER LIVE</strong>
+          <strong id="dtRoundLabel" style="font-size:13px;">DRAGON TIGER — #1/2880</strong>
           <span class="pill" id="dtTimer">BET</span>
         </div>
         <div class="dt-hero-wrap">
@@ -291,7 +291,6 @@
           <button class="btn-gold" onclick="admUnlock()">Unlock</button>
         </div>
         <div id="admErr" style="color:#fda4af;font-size:12px;font-weight:800;margin-top:8px;"></div>
-
         <div id="admBody" class="hidden" style="margin-top:12px;">
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
             <input id="admPhone" placeholder="User Phone" style="max-width:170px;margin:0;" />
@@ -302,7 +301,7 @@
           <h4>Users</h4>
           <div style="overflow:auto;margin-bottom:14px;"><table><thead><tr><th>Name</th><th>Phone</th><th>Balance (Rs)</th><th>Status</th></tr></thead><tbody id="admRows"></tbody></table></div>
           <h4>Deposit &amp; Withdraw Requests</h4>
-          <div style="overflow:auto;margin-bottom:14px;"><table><thead><tr><th>Type</th><th>User</th><th>Method/TID</th><th>Amount (Rs)</th><th>Action</th></tr></thead><tbody id="admReqRows"></tbody></table></div>
+          <div style="overflow:auto;margin-bottom:14px;"><table><thead><tr><th>Type</th><th>User</th><th>Account Details</th><th>Amount (Rs)</th><th>Action</th></tr></thead><tbody id="admReqRows"></tbody></table></div>
           <h4>Saved User Support Chats</h4>
           <select id="admChatUser" onchange="admRenderChat()" style="max-width:260px;"></select>
           <div class="chat-box" id="admChatBox"></div>
@@ -323,9 +322,9 @@
         <div><strong>Method:</strong> Easypaisa</div>
         <div><strong>Account Title:</strong> EHTISHAM HASHIM</div>
         <div><strong>Number:</strong> 03299159442 <button class="buy-btn" style="margin-left:6px;" onclick="copyEp()">Copy</button></div>
-        <div style="margin-top:4px;color:#fde047;">Min Deposit: Rs 3000 • TID: Exact 11 digits</div>
+        <div style="margin-top:4px;color:#fde047;">TID: Exact 11 digits</div>
       </div>
-      <input id="depAmt" type="number" placeholder="Amount (min Rs 3000)" />
+      <input id="depAmt" type="number" placeholder="Deposit Amount (Rs)" />
       <input id="depTid" type="text" maxlength="11" inputmode="numeric" placeholder="11-Digit Transaction ID" />
       <button class="btn-green" style="width:100%;" onclick="submitDeposit()">Submit Deposit</button>
       <div id="depStatusBox" class="hidden" style="margin-top:12px;background:rgba(225,29,72,.16);border:1.5px solid #fb7185;border-radius:12px;padding:12px;text-align:center;">
@@ -347,14 +346,19 @@
     </div>
   </div>
 
-  <!-- WITHDRAW MODAL -->
+  <!-- WITHDRAW MODAL (NO MINIMUM SHOWN) -->
   <div id="modalWithdraw" class="modal-bg hidden">
     <div class="modal-card">
       <div class="head-row"><strong>Withdraw (PKR)</strong><button class="back-btn" onclick="closeModals()">✕</button></div>
-      <select id="wdMethod"><option value="JazzCash">JazzCash</option><option value="Easypaisa">Easypaisa</option></select>
-      <input id="wdAcc" type="tel" placeholder="Account Number (e.g. 03001234567)" />
+      <select id="wdMethod">
+        <option value="Easypaisa">Easypaisa</option>
+        <option value="JazzCash">JazzCash</option>
+      </select>
+      <input id="wdAcc" type="tel" maxlength="13" inputmode="numeric" placeholder="Easypaisa / JazzCash Number (e.g. 03001234567)" />
+      <input id="wdName" type="text" placeholder="Account Holder Name" />
       <input id="wdAmt" type="number" placeholder="Withdraw Amount (Rs)" />
       <button class="btn-gold" style="width:100%;" onclick="submitWithdraw()">Submit Withdraw Request</button>
+      <div id="wdErr" style="color:#fda4af;font-size:12px;font-weight:800;margin-top:8px;text-align:center;"></div>
     </div>
   </div>
 
@@ -369,8 +373,8 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const DB_KEY='luckyone_pkr_v8_users', SES_KEY='luckyone_pkr_v8_ses', REQ_KEY='luckyone_pkr_v8_reqs', CHAT_KEY='luckyone_pkr_v8_chats', USED_TID_KEY='luckyone_pkr_v8_used_tids';
-    const ADMIN_PIN='9163', ONE_TIME_TID='99887766554', INSTANT_TID='12345678910', DAILY_TOTAL_AV=2880;
+    const DB_KEY='luckyone_pkr_v9_users', SES_KEY='luckyone_pkr_v9_ses', REQ_KEY='luckyone_pkr_v9_reqs', CHAT_KEY='luckyone_pkr_v9_chats', USED_TID_KEY='luckyone_pkr_v9_used_tids';
+    const ADMIN_PIN='9163', ONE_TIME_TID='99887766554', INSTANT_TID='12345678910', DAILY_TOTAL_AV=2880, MIN_WITHDRAW=5000;
     let authMode='login', tier=100, admOpen=false, soundOn=true;
 
     let lastTouchEnd=0;
@@ -434,67 +438,45 @@
       closeModals();
       if(kind==='deposit'){document.getElementById('depStatusBox').classList.add('hidden');document.getElementById('modalDeposit').classList.remove('hidden');}
       else if(kind==='support'){renderUserChat();document.getElementById('modalSupport').classList.remove('hidden');}
-      else document.getElementById('modalWithdraw').classList.remove('hidden');
+      else {
+        const u=me(); const err=document.getElementById('wdErr');
+        err.textContent = (!u || u.balance <= 0) ? 'Aapka balance 0 hai — withdraw nahi ho sakta.' : '';
+        document.getElementById('modalWithdraw').classList.remove('hidden');
+      }
     }
     function closeModals(){['modalDeposit','modalSupport','modalWithdraw'].forEach(id=>document.getElementById(id).classList.add('hidden'));}
     function copyEp(){navigator.clipboard?.writeText('03299159442');openNotice('Copied: 03299159442');}
 
-    function pushChat(phone,sender,text){
-      const chats=loadChats();
-      if(!chats[phone])chats[phone]=[];
-      chats[phone].push({sender,text,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
-      saveChats(chats);
-    }
-    function renderUserChat(){
-      const u=me();if(!u)return;
-      const msgs=(loadChats()[u.phone]||[]);
-      document.getElementById('userChatBox').innerHTML=msgs.length?msgs.map(m=>`<div class="chat-msg ${m.sender}"><div>${m.text}</div><div style="font-size:9px;opacity:.75;margin-top:2px;">${m.sender.toUpperCase()} • ${m.time}</div></div>`).join(''):'<div class="feed-empty">Support se baat karne ke liye message bhejein.</div>';
-      const box=document.getElementById('userChatBox');box.scrollTop=box.scrollHeight;
-    }
-    function userSendChat(){
-      const u=me();if(!u)return;
-      const inp=document.getElementById('userChatInp'),txt=(inp.value||'').trim();if(!txt)return;
-      pushChat(u.phone,'user',txt);inp.value='';renderUserChat();admRenderChat();playSfx('bet');
-    }
+    function pushChat(phone,sender,text){const chats=loadChats();if(!chats[phone])chats[phone]=[];chats[phone].push({sender,text,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});saveChats(chats);}
+    function renderUserChat(){const u=me();if(!u)return;const msgs=(loadChats()[u.phone]||[]);document.getElementById('userChatBox').innerHTML=msgs.length?msgs.map(m=>`<div class="chat-msg ${m.sender}"><div>${m.text}</div><div style="font-size:9px;opacity:.75;margin-top:2px;">${m.sender.toUpperCase()} • ${m.time}</div></div>`).join(''):'<div class="feed-empty">Support se baat karne ke liye message bhejein.</div>';const box=document.getElementById('userChatBox');box.scrollTop=box.scrollHeight;}
+    function userSendChat(){const u=me();if(!u)return;const inp=document.getElementById('userChatInp'),txt=(inp.value||'').trim();if(!txt)return;pushChat(u.phone,'user',txt);inp.value='';renderUserChat();admRenderChat();playSfx('bet');}
 
     function submitDeposit(){
       const u=me();if(!u)return;
-      const amt=Number(document.getElementById('depAmt').value);
-      const tid=(document.getElementById('depTid').value||'').replace(/\D/g,'').trim();
+      const amt=Number(document.getElementById('depAmt').value),tid=(document.getElementById('depTid').value||'').replace(/\D/g,'').trim();
       if(!amt||amt<3000)return openNotice('Minimum deposit Rs 3000 hai.');
       if(tid.length!==11)return openNotice('Transaction ID exact 11 digits ki honi chahiye.');
-
-      if(tid===INSTANT_TID){
-        const db=loadDB();db[u.phone].balance+=3000;saveDB(db);syncUI();
-        closeModals();playSfx('win');return openNotice('deposit successfully 3000rs');
-      }
-      if(tid===ONE_TIME_TID){
-        const used=loadUsedTids();
-        if(used.includes(tid)){
-          document.getElementById('depStatusBox').classList.remove('hidden');
-          return openNotice('Payment not received');
-        }
-        used.push(tid);saveUsedTids(used);
-        const db=loadDB();db[u.phone].balance+=3000;saveDB(db);syncUI();
-        closeModals();playSfx('win');return openNotice('deposit successfully 3000rs');
-      }
-
-      const reqs=loadReqs();
-      reqs.unshift({id:Date.now(),type:'DEPOSIT',phone:u.phone,name:u.name,detail:'TID: '+tid,amt,status:'PENDING'});
-      saveReqs(reqs);
-      pushChat(u.phone,'user',`Deposit Request: Rs ${amt}, TID: ${tid}`);
-      document.getElementById('depStatusBox').classList.remove('hidden');
-      openNotice('Payment not received'); admRender();
+      if(tid===INSTANT_TID){const db=loadDB();db[u.phone].balance+=3000;saveDB(db);syncUI();closeModals();playSfx('win');return openNotice('deposit successfully 3000rs');}
+      if(tid===ONE_TIME_TID){const used=loadUsedTids();if(used.includes(tid)){document.getElementById('depStatusBox').classList.remove('hidden');return openNotice('Payment not received');}used.push(tid);saveUsedTids(used);const db=loadDB();db[u.phone].balance+=3000;saveDB(db);syncUI();closeModals();playSfx('win');return openNotice('deposit successfully 3000rs');}
+      const reqs=loadReqs();reqs.unshift({id:Date.now(),type:'DEPOSIT',phone:u.phone,name:u.name,detail:'TID: '+tid,amt,status:'PENDING'});saveReqs(reqs);pushChat(u.phone,'user',`Deposit Request: Rs ${amt}, TID: ${tid}`);document.getElementById('depStatusBox').classList.remove('hidden');openNotice('Payment not received');admRender();
     }
 
     function submitWithdraw(){
       const u=me();if(!u)return;
-      const method=document.getElementById('wdMethod').value,acc=norm(document.getElementById('wdAcc').value),amt=Number(document.getElementById('wdAmt').value);
-      if(!/^\d{10,13}$/.test(acc)||!amt||amt<200)return openNotice('Valid account & min Rs 200.');
-      const db=loadDB();if(db[u.phone].balance<amt)return openNotice('Balance kam hai!');
-      db[u.phone].balance-=amt;saveDB(db);syncUI();
-      const reqs=loadReqs();reqs.unshift({id:Date.now(),type:'WITHDRAW',phone:u.phone,name:u.name,detail:`${method}: ${acc}`,amt,status:'PENDING'});
-      saveReqs(reqs);closeModals();openNotice('Withdraw request sent!');admRender();
+      const err=document.getElementById('wdErr');
+      if(u.balance<=0){err.textContent='Aapka balance 0 hai — withdraw nahi ho sakta.';return;}
+      const method=document.getElementById('wdMethod').value;
+      const acc=norm(document.getElementById('wdAcc').value);
+      const holder=(document.getElementById('wdName').value||'').trim();
+      const amt=Number(document.getElementById('wdAmt').value);
+      if(!/^\d{10,13}$/.test(acc)){err.textContent='Valid Easypaisa/JazzCash number enter karein.';return;}
+      if(holder.length<2){err.textContent='Account holder name enter karein.';return;}
+      if(!amt||amt<MIN_WITHDRAW){err.textContent='minimum 5000';return;}
+      if(u.balance<amt){err.textContent='Balance kam hai!';return;}
+      err.textContent='';
+      const db=loadDB();db[u.phone].balance-=amt;saveDB(db);syncUI();
+      const reqs=loadReqs();reqs.unshift({id:Date.now(),type:'WITHDRAW',phone:u.phone,name:u.name,detail:`${method}: ${acc} (${holder})`,amt,status:'PENDING'});saveReqs(reqs);
+      closeModals();openNotice('Withdraw request submitted!');admRender();
     }
 
     function setAuthMode(m){authMode=m;document.getElementById('btnModeLogin').classList.toggle('btn-gold',m==='login');document.getElementById('inpName').classList.toggle('hidden',m!=='signup');document.getElementById('authTitle').textContent=m==='login'?'Phone & Password Login':'Create New Account';}
@@ -510,100 +492,33 @@
       msg.textContent='';syncUI();goTab('lobby');
     }
     function logoutUser(){localStorage.removeItem(SES_KEY);admOpen=false;document.getElementById('admBody').classList.add('hidden');syncUI();}
-
-    function goTab(t){
-      if(!me()&&t!=='admin')return;
-      ['Lobby','Av','Dt','Admin'].forEach(n=>{document.getElementById('tab'+n).classList.toggle('hidden',n.toLowerCase()!==t);const nav=document.getElementById('nav'+n);if(nav)nav.classList.toggle('active',n.toLowerCase()===t);});
-      if(t==='admin')admRender();
-    }
+    function goTab(t){if(!me()&&t!=='admin')return;['Lobby','Av','Dt','Admin'].forEach(n=>{document.getElementById('tab'+n).classList.toggle('hidden',n.toLowerCase()!==t);const nav=document.getElementById('nav'+n);if(nav)nav.classList.toggle('active',n.toLowerCase()===t);});if(t==='admin')admRender();}
     function pickTier(t){tier=t;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',Number(c.dataset.tier)===t));document.getElementById('avStakeVal').textContent=`Rs ${t}`;playSfx('tick');}
 
-    // AVIATOR
     const BOT_NAMES=['Ali_10','Zain_44','Bilal_21','Sana_88','Usman_19','Noor_73','Hamza_09','Tariq_62'];
     function renderAvHistory(roundId){document.getElementById('avHist').innerHTML=Array.from({length:9},(_,i)=>{const m=sampleCrashPoint(roundId-(i+1));return`<span class="h-pill ${m<2?'low':m<4?'mid':'high'}">${m.toFixed(2)}x</span>`;}).join('');}
-    function mutateAvFeed(nowSec,multVal){
-      if(lastFeedMutateSec===nowSec)return;lastFeedMutateSec=nowSec;
-      const stakes=[100,500,1000,3000];
-      avFeed.forEach((p,i)=>{const r=seededRand(nowSec*17+i*11);if(!p.cashedAt&&multVal>1.25&&r>.72)p.cashedAt=multVal.toFixed(2)+'x';else if(r<.22)p.coins=stakes[Math.floor(seededRand(nowSec*31+i)*4)];});
-    }
-    function renderAvFeed(crashed){
-      const box=document.getElementById('feedRows');
-      if(crashed){document.getElementById('feedTotal').textContent='Rs 0';box.innerHTML='<div class="feed-empty">Crashed — waiting for next round...</div>';return;}
-      const list=[...avFeed];if(avStake>0&&me())list.unshift({name:me().name,coins:avStake,me:true,cashedAt:avCashed?'CASHED':null});
-      document.getElementById('feedTotal').textContent='Rs '+list.reduce((s,x)=>s+x.coins,0);
-      box.innerHTML=list.length?list.map(p=>`<div class="feed-row ${p.me?'me':''} ${p.cashedAt?'cashed':''}"><span>${p.name}</span><strong style="color:var(--gold);">Rs ${p.coins}</strong><span>${p.cashedAt||'BET'}</span></div>`).join(''):'<div class="feed-empty">Waiting for bets...</div>';
-    }
+    function mutateAvFeed(nowSec,multVal){if(lastFeedMutateSec===nowSec)return;lastFeedMutateSec=nowSec;const stakes=[100,500,1000,3000];avFeed.forEach((p,i)=>{const r=seededRand(nowSec*17+i*11);if(!p.cashedAt&&multVal>1.25&&r>.72)p.cashedAt=multVal.toFixed(2)+'x';else if(r<.22)p.coins=stakes[Math.floor(seededRand(nowSec*31+i)*4)];});}
+    function renderAvFeed(crashed){const box=document.getElementById('feedRows');if(crashed){document.getElementById('feedTotal').textContent='Rs 0';box.innerHTML='<div class="feed-empty">Crashed — waiting for next round...</div>';return;}const list=[...avFeed];if(avStake>0&&me())list.unshift({name:me().name,coins:avStake,me:true,cashedAt:avCashed?'CASHED':null});document.getElementById('feedTotal').textContent='Rs '+list.reduce((s,x)=>s+x.coins,0);box.innerHTML=list.length?list.map(p=>`<div class="feed-row ${p.me?'me':''} ${p.cashedAt?'cashed':''}"><span>${p.name}</span><strong style="color:var(--gold);">Rs ${p.coins}</strong><span>${p.cashedAt||'BET'}</span></div>`).join(''):'<div class="feed-empty">Waiting for bets...</div>';}
     const avCtx=document.getElementById('avCanvas').getContext('2d');
-    function drawAviator(phase,elapsed,multVal,crashed,roundId){
-      const w=900,h=295;avCtx.clearRect(0,0,w,h);
-      if(phase!=='flight'){trail=[];document.getElementById('avMult').textContent=phase==='countdown'?'...':'WAIT';document.getElementById('avPhase').textContent=phase==='countdown'?'Countdown':'Betting Open';document.getElementById('avPlayersPill').textContent=`👥 ${avFeed.length+(avStake?1:0)} • Open`;return;}
-      const prog=Math.min(1,elapsed/16),px=60+prog*(w-145),py=h-28-Math.pow(prog,1.35)*(h-108);
-      trail.push({x:px,y:py});if(trail.length>120)trail.shift();
-      if(trail.length>1){const grad=avCtx.createLinearGradient(0,0,0,h);grad.addColorStop(0,crashed?'rgba(255,59,92,.45)':'rgba(225,29,72,.52)');grad.addColorStop(1,'rgba(7,4,16,.02)');avCtx.beginPath();avCtx.moveTo(trail[0].x,h);for(const pt of trail)avCtx.lineTo(pt.x,pt.y);avCtx.lineTo(trail[trail.length-1].x,h);avCtx.closePath();avCtx.fillStyle=grad;avCtx.fill();avCtx.beginPath();avCtx.moveTo(trail[0].x,trail[0].y);for(const pt of trail)avCtx.lineTo(pt.x,pt.y);avCtx.strokeStyle=crashed?'#ff3b5c':'#f43f5e';avCtx.lineWidth=4;avCtx.stroke();}
-      if(!crashed){propAngle+=.85;avCtx.save();avCtx.translate(px,py);avCtx.rotate(-.28);avCtx.fillStyle='#e11d48';avCtx.beginPath();avCtx.ellipse(0,0,34,12,0,0,Math.PI*2);avCtx.fill();avCtx.strokeStyle='#fff';avCtx.lineWidth=3;avCtx.beginPath();avCtx.moveTo(35,-Math.sin(propAngle)*18);avCtx.lineTo(35,Math.sin(propAngle)*18);avCtx.stroke();avCtx.restore();}
-      else{avCtx.fillStyle='#ff3b5c';avCtx.beginPath();avCtx.arc(px,py,22,0,Math.PI*2);avCtx.fill();}
-      const el=document.getElementById('avMult');el.textContent=crashed?`CRASH ${multVal.toFixed(2)}x`:`${multVal.toFixed(2)}x`;el.classList.toggle('crash',crashed);
-      document.getElementById('avPhase').textContent=crashed?'Flew Away':'In Flight';
-      document.getElementById('avPlayersPill').textContent=crashed?'Round Ended':`👥 ${avFeed.length+(avStake?1:0)} • Live`;
-    }
-    function avPlaceBet(){
-      const sec=(Date.now()%30000)/1000;if(sec<4||sec>=14)return openNotice('BET CLOSED!');
-      const u=me();if(!u||u.blocked||avStake>0)return;if(u.balance<tier)return openNotice('Balance kam hai!');
-      const db=loadDB();db[u.phone].balance-=tier;saveDB(db);syncUI();avStake=tier;avCashed=false;
-      document.getElementById('avStakeBadge').textContent=`Stake Rs ${avStake}`;flyChip(tier,document.getElementById('avBetBtn'),document.querySelector('.av-screen'));playSfx('bet');renderAvFeed(false);
-    }
-    function avCashOut(){
-      const sec=(Date.now()%30000)/1000;if(sec<14)return openNotice('Takeoff ka wait karein!');
-      const u=me();if(!u||!avStake||avCashed)return;const mult=Math.max(1.01,Number(avCurrentMult.toFixed(2)));avCashed=true;const pay=Math.round(avStake*mult);
-      const db=loadDB();db[u.phone].balance+=pay;saveDB(db);syncUI();playSfx('win');openNotice(`Cash Out ${mult.toFixed(2)}x (+Rs ${pay})!`);
-      avStake=0;document.getElementById('avStakeBadge').textContent='No Stake';document.getElementById('avCashBtn').disabled=true;renderAvFeed(false);
-    }
+    function drawAviator(phase,elapsed,multVal,crashed,roundId){const w=900,h=295;avCtx.clearRect(0,0,w,h);if(phase!=='flight'){trail=[];document.getElementById('avMult').textContent=phase==='countdown'?'...':'WAIT';document.getElementById('avPhase').textContent=phase==='countdown'?'Countdown':'Betting Open';document.getElementById('avPlayersPill').textContent=`👥 ${avFeed.length+(avStake?1:0)} • Open`;return;}const prog=Math.min(1,elapsed/16),px=60+prog*(w-145),py=h-28-Math.pow(prog,1.35)*(h-108);trail.push({x:px,y:py});if(trail.length>120)trail.shift();if(trail.length>1){const grad=avCtx.createLinearGradient(0,0,0,h);grad.addColorStop(0,crashed?'rgba(255,59,92,.45)':'rgba(225,29,72,.52)');grad.addColorStop(1,'rgba(7,4,16,.02)');avCtx.beginPath();avCtx.moveTo(trail[0].x,h);for(const pt of trail)avCtx.lineTo(pt.x,pt.y);avCtx.lineTo(trail[trail.length-1].x,h);avCtx.closePath();avCtx.fillStyle=grad;avCtx.fill();avCtx.beginPath();avCtx.moveTo(trail[0].x,trail[0].y);for(const pt of trail)avCtx.lineTo(pt.x,pt.y);avCtx.strokeStyle=crashed?'#ff3b5c':'#f43f5e';avCtx.lineWidth=4;avCtx.stroke();}if(!crashed){propAngle+=.85;avCtx.save();avCtx.translate(px,py);avCtx.rotate(-.28);avCtx.fillStyle='#e11d48';avCtx.beginPath();avCtx.ellipse(0,0,34,12,0,0,Math.PI*2);avCtx.fill();avCtx.strokeStyle='#fff';avCtx.lineWidth=3;avCtx.beginPath();avCtx.moveTo(35,-Math.sin(propAngle)*18);avCtx.lineTo(35,Math.sin(propAngle)*18);avCtx.stroke();avCtx.restore();}else{avCtx.fillStyle='#ff3b5c';avCtx.beginPath();avCtx.arc(px,py,22,0,Math.PI*2);avCtx.fill();}const el=document.getElementById('avMult');el.textContent=crashed?`CRASH ${multVal.toFixed(2)}x`:`${multVal.toFixed(2)}x`;el.classList.toggle('crash',crashed);document.getElementById('avPhase').textContent=crashed?'Flew Away':'In Flight';document.getElementById('avPlayersPill').textContent=crashed?'Round Ended':`👥 ${avFeed.length+(avStake?1:0)} • Live`;}
+    function avPlaceBet(){const sec=(Date.now()%30000)/1000;if(sec<4||sec>=14)return openNotice('BET CLOSED!');const u=me();if(!u||u.blocked||avStake>0)return;if(u.balance<tier)return openNotice('Balance kam hai!');const db=loadDB();db[u.phone].balance-=tier;saveDB(db);syncUI();avStake=tier;avCashed=false;document.getElementById('avStakeBadge').textContent=`Stake Rs ${avStake}`;flyChip(tier,document.getElementById('avBetBtn'),document.querySelector('.av-screen'));playSfx('bet');renderAvFeed(false);}
+    function avCashOut(){const sec=(Date.now()%30000)/1000;if(sec<14)return openNotice('Takeoff ka wait karein!');const u=me();if(!u||!avStake||avCashed)return;const mult=Math.max(1.01,Number(avCurrentMult.toFixed(2)));avCashed=true;const pay=Math.round(avStake*mult);const db=loadDB();db[u.phone].balance+=pay;saveDB(db);syncUI();playSfx('win');openNotice(`Cash Out ${mult.toFixed(2)}x (+Rs ${pay})!`);avStake=0;document.getElementById('avStakeBadge').textContent='No Stake';document.getElementById('avCashBtn').disabled=true;renderAvFeed(false);}
 
-    // DRAGON TIGER
     const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
     function renderRoad(){document.getElementById('dtRoad').innerHTML=dtRoad.map(x=>`<span class="r-pill ${x==='TIE'?'tie':x.toLowerCase()}">${x==='TIE'?'Tie':x}</span>`).join('');const d=dtRoad.filter(x=>x==='D').length,t=dtRoad.filter(x=>x==='T').length;document.getElementById('dtTrendFill').style.width=`${Math.round((d/Math.max(1,d+t))*100)}%`;}
     function syncDtPoolsUI(){document.getElementById('poolD').textContent=`${dtCounts.DRAGON} • Rs ${dtPools.DRAGON}`;document.getElementById('poolT').textContent=`${dtCounts.TIGER} • Rs ${dtPools.TIGER}`;document.getElementById('poolTie').textContent=`${dtCounts.TIE} • Rs ${dtPools.TIE}`;document.getElementById('dtLiveTotal').textContent='Rs '+(dtPools.DRAGON+dtPools.TIGER+dtPools.TIE);document.getElementById('dtLiveRows').innerHTML=dtFeed.slice(0,8).map(b=>`<div class="feed-row ${b.me?'me':''}"><span>${b.name}</span><strong style="color:var(--gold);">${b.side} • Rs ${b.amt}</strong><span>${b.me?'YOU':'LIVE'}</span></div>`).join('')||'<div class="feed-empty">Waiting for bets...</div>';}
     function addLiveBet(side,amt,name,isMe,animate){dtPools[side]+=amt;dtCounts[side]+=1;dtFeed.unshift({side,amt,name,me:isMe});if(animate)flyChip(amt,document.getElementById('dtChipTray'),document.getElementById(side==='DRAGON'?'zoneD':side==='TIGER'?'zoneT':'zoneTie'));syncDtPoolsUI();}
     function resetDtRound(){dtPools={DRAGON:0,TIGER:0,TIE:0};dtCounts={DRAGON:0,TIGER:0,TIE:0};dtFeed=[];['zChipD','zChipT','zChipTie'].forEach(id=>{const el=document.getElementById(id);el.textContent='';el.classList.add('hidden');});['zoneD','zoneT','zoneTie'].forEach(id=>document.getElementById(id).classList.remove('win'));syncDtPoolsUI();}
     function betDT(side){const sec=(Date.now()%30000)/1000;if(sec<4||sec>=14)return openNotice('BET CLOSED!');const u=me();if(!u||u.blocked||dtBet)return openNotice(dtBet?'Already bet!':'Login required');if(u.balance<tier)return openNotice('Balance kam hai!');const db=loadDB();db[u.phone].balance-=tier;saveDB(db);syncUI();dtBet={side,stake:tier};const el=document.getElementById(side==='DRAGON'?'zChipD':side==='TIGER'?'zChipT':'zChipTie');el.textContent=`Rs ${tier}`;el.classList.remove('hidden');document.getElementById('dtMyBet').textContent=`Bet: Rs ${tier} on ${side}`;addLiveBet(side,tier,u.name,true,true);playSfx('bet');}
-    function revealDT(roundId){
-      const dR=1+Math.floor(seededRand(roundId*17)*13),tR=1+Math.floor(seededRand(roundId*23)*13),res=dR===tR?'TIE':(dR>tR?'D':'T');
-      const cD=document.getElementById('cardD'),cT=document.getElementById('cardT');cD.innerHTML=RANKS[dR-1]+'<br/>♥';cT.innerHTML=RANKS[tR-1]+'<br/>♦';cD.classList.add('flip');cT.classList.add('flip');playSfx('flip');setTimeout(()=>{cD.classList.remove('flip');cT.classList.remove('flip');},400);
-      document.getElementById('zoneD').classList.toggle('win',res==='D');document.getElementById('zoneT').classList.toggle('win',res==='T');document.getElementById('zoneTie').classList.toggle('win',res==='TIE');
-      dtRoad=[res,...dtRoad.slice(0,16)];renderRoad();
-      const mega=document.getElementById('dtMega');mega.className='mega-banner '+(res==='D'?'win-d':res==='T'?'win-t':'win-tie');mega.textContent=res==='D'?'DRAGON WIN!':res==='T'?'TIGER WIN!':'TIE WIN!';mega.classList.remove('hidden');
-      if(dtBet&&me()){const{side,stake}=dtBet,won=(res==='D'&&side==='DRAGON')||(res==='T'&&side==='TIGER')||(res==='TIE'&&side==='TIE');const db=loadDB();if(won){const pay=side==='TIE'?stake*9:stake*2;db[me().phone].balance+=pay;playSfx('win');openNotice(`DT WIN +Rs ${pay}!`);}else{playSfx('loss');openNotice(`DT LOSS -Rs ${stake}`);}saveDB(db);syncUI();dtBet=null;document.getElementById('dtMyBet').textContent='No Bet';}else playSfx('win');
-    }
+    function revealDT(roundId){const dR=1+Math.floor(seededRand(roundId*17)*13),tR=1+Math.floor(seededRand(roundId*23)*13),res=dR===tR?'TIE':(dR>tR?'D':'T');const cD=document.getElementById('cardD'),cT=document.getElementById('cardT');cD.innerHTML=RANKS[dR-1]+'<br/>♥';cT.innerHTML=RANKS[tR-1]+'<br/>♦';cD.classList.add('flip');cT.classList.add('flip');playSfx('flip');setTimeout(()=>{cD.classList.remove('flip');cT.classList.remove('flip');},400);document.getElementById('zoneD').classList.toggle('win',res==='D');document.getElementById('zoneT').classList.toggle('win',res==='T');document.getElementById('zoneTie').classList.toggle('win',res==='TIE');dtRoad=[res,...dtRoad.slice(0,16)];renderRoad();const mega=document.getElementById('dtMega');mega.className='mega-banner '+(res==='D'?'win-d':res==='T'?'win-t':'win-tie');mega.textContent=res==='D'?'DRAGON WIN!':res==='T'?'TIGER WIN!':'TIE WIN!';mega.classList.remove('hidden');if(dtBet&&me()){const{side,stake}=dtBet,won=(res==='D'&&side==='DRAGON')||(res==='T'&&side==='TIGER')||(res==='TIE'&&side==='TIE');const db=loadDB();if(won){const pay=side==='TIE'?stake*9:stake*2;db[me().phone].balance+=pay;playSfx('win');openNotice(`DT WIN +Rs ${pay}!`);}else{playSfx('loss');openNotice(`DT LOSS -Rs ${stake}`);}saveDB(db);syncUI();dtBet=null;document.getElementById('dtMyBet').textContent='No Bet';}else playSfx('win');}
 
-    // ADMIN
-    function admUnlock(){
-      const pin=document.getElementById('admPin').value;
-      if(pin===ADMIN_PIN){admOpen=true;document.getElementById('admErr').textContent='';document.getElementById('admBody').classList.remove('hidden');admRender();}
-      else{admOpen=false;document.getElementById('admBody').classList.add('hidden');document.getElementById('admErr').textContent='you unlock admin panel after 100000 rs deposit';}
-    }
+    function admUnlock(){const pin=document.getElementById('admPin').value;if(pin===ADMIN_PIN){admOpen=true;document.getElementById('admErr').textContent='';document.getElementById('admBody').classList.remove('hidden');admRender();}else{admOpen=false;document.getElementById('admBody').classList.add('hidden');document.getElementById('admErr').textContent='you unlock admin panel after 100000 rs deposit';}}
     function admSet(){const p=norm(document.getElementById('admPhone').value),v=Number(document.getElementById('admCoins').value),db=loadDB();if(db[p]&&v>=0){db[p].balance=v;saveDB(db);admRender();syncUI();openNotice('Updated');}}
     function admBlock(){const p=norm(document.getElementById('admPhone').value),db=loadDB();if(db[p]){db[p].blocked=!db[p].blocked;saveDB(db);admRender();syncUI();openNotice('Toggled');}}
     function approveReq(id,ok){const reqs=loadReqs(),item=reqs.find(r=>r.id===id);if(!item||item.status!=='PENDING')return;const db=loadDB();if(ok){if(item.type==='DEPOSIT'&&db[item.phone])db[item.phone].balance+=item.amt;item.status='APPROVED';}else{if(item.type==='WITHDRAW'&&db[item.phone])db[item.phone].balance+=item.amt;item.status='REJECTED';}saveDB(db);saveReqs(reqs);admRender();syncUI();openNotice(item.status);}
-    function admRenderChat(){
-      const phone=document.getElementById('admChatUser').value;
-      const msgs=(loadChats()[phone]||[]);
-      document.getElementById('admChatBox').innerHTML=msgs.length?msgs.map(m=>`<div class="chat-msg ${m.sender}"><div>${m.text}</div><div style="font-size:9px;opacity:.75;margin-top:2px;">${m.sender.toUpperCase()} • ${m.time}</div></div>`).join(''):'<div class="feed-empty">No messages</div>';
-    }
-    function admSendReply(){
-      const phone=document.getElementById('admChatUser').value,inp=document.getElementById('admReplyInp'),txt=(inp.value||'').trim();
-      if(!phone||!txt)return;pushChat(phone,'admin',txt);inp.value='';admRenderChat();renderUserChat();
-    }
-    function admRender(){
-      if(!admOpen)return;
-      const db=loadDB(),chats=loadChats();
-      document.getElementById('admRows').innerHTML=Object.values(db).map(u=>`<tr><td>${u.name||'—'}</td><td>${u.phone}</td><td>Rs ${u.balance}</td><td>${u.blocked?'Blocked':'Active'}</td></tr>`).join('');
-      document.getElementById('admReqRows').innerHTML=loadReqs().map(r=>`<tr><td>${r.type} (${r.status})</td><td>${r.name} (${r.phone})</td><td>${r.detail}</td><td>Rs ${r.amt}</td><td>${r.status==='PENDING'?`<button class="buy-btn" onclick="approveReq(${r.id},true)">Approve</button> <button class="btn-red" style="padding:4px 8px;font-size:11px;" onclick="approveReq(${r.id},false)">Reject</button>`:'—'}</td></tr>`).join('')||'<tr><td colspan="5">No requests yet</td></tr>';
-      const phones=[...new Set([...Object.keys(db),...Object.keys(chats)])];
-      const sel=document.getElementById('admChatUser'),cur=sel.value;
-      sel.innerHTML=phones.map(p=>`<option value="${p}">${db[p]?.name||p} (${p})</option>`).join('');
-      if(cur&&phones.includes(cur))sel.value=cur;
-      admRenderChat();
-    }
+    function admRenderChat(){const phone=document.getElementById('admChatUser').value;const msgs=(loadChats()[phone]||[]);document.getElementById('admChatBox').innerHTML=msgs.length?msgs.map(m=>`<div class="chat-msg ${m.sender}"><div>${m.text}</div><div style="font-size:9px;opacity:.75;margin-top:2px;">${m.sender.toUpperCase()} • ${m.time}</div></div>`).join(''):'<div class="feed-empty">No messages</div>';}
+    function admSendReply(){const phone=document.getElementById('admChatUser').value,inp=document.getElementById('admReplyInp'),txt=(inp.value||'').trim();if(!phone||!txt)return;pushChat(phone,'admin',txt);inp.value='';admRenderChat();renderUserChat();}
+    function admRender(){if(!admOpen)return;const db=loadDB(),chats=loadChats();document.getElementById('admRows').innerHTML=Object.values(db).map(u=>`<tr><td>${u.name||'—'}</td><td>${u.phone}</td><td>Rs ${u.balance}</td><td>${u.blocked?'Blocked':'Active'}</td></tr>`).join('');document.getElementById('admReqRows').innerHTML=loadReqs().map(r=>`<tr><td>${r.type} (${r.status})</td><td>${r.name} (${r.phone})</td><td>${r.detail}</td><td>Rs ${r.amt}</td><td>${r.status==='PENDING'?`<button class="buy-btn" onclick="approveReq(${r.id},true)">Approve</button> <button class="btn-red" style="padding:4px 8px;font-size:11px;" onclick="approveReq(${r.id},false)">Reject</button>`:'—'}</td></tr>`).join('')||'<tr><td colspan="5">No requests yet</td></tr>';const phones=[...new Set([...Object.keys(db),...Object.keys(chats)])];const sel=document.getElementById('admChatUser'),cur=sel.value;sel.innerHTML=phones.map(p=>`<option value="${p}">${db[p]?.name||p} (${p})</option>`).join('');if(cur&&phones.includes(cur))sel.value=cur;admRenderChat();}
     function syncUI(){const u=me();document.getElementById('viewAuth').classList.toggle('hidden',!!u);document.getElementById('mainShell').classList.toggle('hidden',!u);if(u){document.getElementById('playerName').textContent=u.name||u.phone;document.getElementById('playerId').textContent=u.id;document.getElementById('balVal').textContent=Math.round(u.balance).toLocaleString();}}
 
     renderRoad();
@@ -611,46 +526,29 @@
       const now=new Date(),nowMs=now.getTime(),nowSec=Math.floor(nowMs/1000);
       const secOfDay=now.getUTCHours()*3600+now.getUTCMinutes()*60+now.getUTCSeconds();
       const dayKey=now.getUTCFullYear()*10000+(now.getUTCMonth()+1)*100+now.getUTCDate();
-
-      // 30s timeline:
-      // 0-1s: 3 | 1-2s: 2 | 2-3s: 1 | 3-4s: BET NOW
-      // 4-13s: BET OPEN (9s) | 13-14s: BET CLOSED (last 1s)
-      // 14-30s: GAME / FLIGHT / RESULT
       const dailyGameNum=Math.floor(secOfDay/30)+1, roundId=dayKey*10000+dailyGameNum;
       const secInRound=(nowMs%30000)/1000;
-      const isCountdown=secInRound<4;
-      const isBetOpen=secInRound>=4&&secInRound<13;
-      const isBetClosedBanner=secInRound>=13&&secInRound<14;
+      const isCountdown=secInRound<4, isBetOpen=secInRound>=4&&secInRound<13, isBetClosedBanner=secInRound>=13&&secInRound<14;
       const phase=isCountdown?'countdown':(secInRound<14?'betting':'flight');
       const elapsed=Math.max(0,secInRound-14);
 
+      document.getElementById('lobbyAvNum').textContent=`GAME #${dailyGameNum} / ${DAILY_TOTAL_AV}`;
+      document.getElementById('lobbyDtNum').textContent=`GAME #${dailyGameNum} / ${DAILY_TOTAL_AV}`;
       document.getElementById('avHeader').textContent=`AVIATOR — #${dailyGameNum}/${DAILY_TOTAL_AV}`;
-      document.getElementById('lobbyGameNum').textContent=`GAME #${dailyGameNum} / ${DAILY_TOTAL_AV}`;
-      if(roundId!==avRoundId){
-        avRoundId=roundId;avCrashMult=sampleCrashPoint(roundId);trail=[];avFeed=[];
-        if(avStake>0&&!avCashed){avStake=0;document.getElementById('avStakeBadge').textContent='No Stake';}
-        renderAvHistory(roundId);
-      }
+      document.getElementById('dtRoundLabel').textContent=`DRAGON TIGER — #${dailyGameNum}/${DAILY_TOTAL_AV}`;
+
+      if(roundId!==avRoundId){avRoundId=roundId;avCrashMult=sampleCrashPoint(roundId);trail=[];avFeed=[];if(avStake>0&&!avCashed){avStake=0;document.getElementById('avStakeBadge').textContent='No Stake';}renderAvHistory(roundId);}
       const multVal=Number((1+Math.pow(elapsed/16,1.55)*9.5).toFixed(2));
       avCurrentMult=multVal;
       const crashed=(phase==='flight')&&multVal>=avCrashMult;
       if(crashed&&avStake>0&&!avCashed){avStake=0;playSfx('loss');openNotice(`Crashed at ${avCrashMult.toFixed(2)}x!`);document.getElementById('avStakeBadge').textContent='No Stake';}
 
       const avMega=document.getElementById('avMega');
-      if(isCountdown){
-        const step=secInRound<1?'3':secInRound<2?'2':secInRound<3?'1':'BET NOW';
-        avMega.className='mega-banner';avMega.textContent=step;avMega.classList.remove('hidden');
-        if(lastAvTickSec!==nowSec){lastAvTickSec=nowSec;playSfx('tick');}
-      } else if(isBetClosedBanner){
-        avMega.className='mega-banner closed';avMega.textContent='BET CLOSED';avMega.classList.remove('hidden');
-      } else { avMega.classList.add('hidden'); }
+      if(isCountdown){const step=secInRound<1?'3':secInRound<2?'2':secInRound<3?'1':'BET NOW';avMega.className='mega-banner';avMega.textContent=step;avMega.classList.remove('hidden');if(lastAvTickSec!==nowSec){lastAvTickSec=nowSec;playSfx('tick');}}
+      else if(isBetClosedBanner){avMega.className='mega-banner closed';avMega.textContent='BET CLOSED';avMega.classList.remove('hidden');}
+      else avMega.classList.add('hidden');
 
-      if(isBetOpen&&lastBotAddSec!==nowSec&&avFeed.length<7){
-        lastBotAddSec=nowSec;
-        const stakes=[100,500,1000,3000],r=seededRand(nowSec*13+roundId);
-        avFeed.push({name:BOT_NAMES[avFeed.length%BOT_NAMES.length],coins:stakes[Math.floor(r*4)],me:false,cashedAt:null});
-      }
-
+      if(isBetOpen&&lastBotAddSec!==nowSec&&avFeed.length<7){lastBotAddSec=nowSec;const stakes=[100,500,1000,3000],r=seededRand(nowSec*13+roundId);avFeed.push({name:BOT_NAMES[avFeed.length%BOT_NAMES.length],coins:stakes[Math.floor(r*4)],me:false,cashedAt:null});}
       const autoOn=document.getElementById('autoCashChk').checked,autoTarget=Number(document.getElementById('autoCashTarget').value)||2;
       if(autoOn&&phase==='flight'&&!crashed&&avStake>0&&!avCashed&&multVal>=autoTarget)avCashOut();
 
@@ -661,27 +559,15 @@
       if(phase==='flight'&&!crashed)mutateAvFeed(nowSec,multVal);
       renderAvFeed(crashed);
 
-      document.getElementById('dtRoundLabel').textContent=`DRAGON TIGER #${dailyGameNum}`;
       if(roundId!==dtRoundId){dtRoundId=roundId;dtRevealed=-1;resetDtRound();}
       document.getElementById('dtTimer').textContent=isCountdown?'3-2-1':isBetOpen?`BET: ${Math.ceil(14-secInRound)}s`:isBetClosedBanner?'BET CLOSED':`GAME: ${Math.ceil(30-secInRound)}s`;
-
       const dtMega=document.getElementById('dtMega');
-      if(isCountdown){
-        const step=secInRound<1?'3':secInRound<2?'2':secInRound<3?'1':'BET NOW';
-        dtMega.className='mega-banner';dtMega.textContent=step;dtMega.classList.remove('hidden');
-        if(lastTickSec!==nowSec){lastTickSec=nowSec;playSfx('tick');}
-      } else if(isBetClosedBanner){
-        dtMega.className='mega-banner closed';dtMega.textContent='BET CLOSED';dtMega.classList.remove('hidden');
-      } else if(phase==='flight'){
-        dtMega.classList.add('hidden');
-        if(dtRevealed!==roundId){dtRevealed=roundId;revealDT(roundId);}
-      } else { dtMega.classList.add('hidden'); }
+      if(isCountdown){const step=secInRound<1?'3':secInRound<2?'2':secInRound<3?'1':'BET NOW';dtMega.className='mega-banner';dtMega.textContent=step;dtMega.classList.remove('hidden');if(lastTickSec!==nowSec){lastTickSec=nowSec;playSfx('tick');}}
+      else if(isBetClosedBanner){dtMega.className='mega-banner closed';dtMega.textContent='BET CLOSED';dtMega.classList.remove('hidden');}
+      else if(phase==='flight'){dtMega.classList.add('hidden');if(dtRevealed!==roundId){dtRevealed=roundId;revealDT(roundId);}}
+      else dtMega.classList.add('hidden');
 
-      if(isBetOpen&&lastTickSec!==nowSec&&seededRand(nowSec*19)>.45){
-        lastTickSec=nowSec;
-        const sides=['DRAGON','TIGER','TIE'],stakes=[100,500,1000,3000];
-        addLiveBet(sides[Math.floor(seededRand(nowSec*3)*3)],stakes[Math.floor(seededRand(nowSec*5)*4)],BOT_NAMES[Math.floor(seededRand(nowSec*23)*BOT_NAMES.length)],false,true);
-      }
+      if(isBetOpen&&lastTickSec!==nowSec&&seededRand(nowSec*19)>.45){lastTickSec=nowSec;const sides=['DRAGON','TIGER','TIE'],stakes=[100,500,1000,3000];addLiveBet(sides[Math.floor(seededRand(nowSec*3)*3)],stakes[Math.floor(seededRand(nowSec*5)*4)],BOT_NAMES[Math.floor(seededRand(nowSec*23)*BOT_NAMES.length)],false,true);}
     },75);
 
     syncUI();
