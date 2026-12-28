@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>LUCKY 101 PRO — PKR Betting Hub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+  <title>LUCKY ONE PRO — PKR Betting Hub</title>
   <style>
     :root {
       --gold: #ffd447;
@@ -12,9 +12,10 @@
       --cyan: #38bdf8;
       --panel: #0f0b1d;
     }
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; user-select: none; }
-    body {
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    html, body {
       margin: 0; min-height: 100vh; color: #fff; overflow-x: hidden; padding-bottom: 84px;
+      touch-action: pan-y;
       background:
         radial-gradient(circle at 18% 0%, rgba(255,212,71,0.18), transparent 36%),
         radial-gradient(circle at 85% 12%, rgba(225,29,72,0.22), transparent 40%),
@@ -250,7 +251,7 @@
     .dep-btn { background: linear-gradient(180deg,#fde047,#ea580c); border: 1.5px solid #fff; padding: 8px 16px; border-radius: 12px; font-weight: 900; font-size: 12px; cursor: pointer; color: #1f0d00; }
 
     .auth-card { max-width: 400px; margin: 40px auto; background: #130926; border: 2px solid var(--gold); border-radius: 22px; padding: 20px; }
-    input, select { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.22); background: #090514; color: #fff; margin-bottom: 10px; }
+    input, select { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.22); background: #090514; color: #fff; margin-bottom: 10px; font-size: 16px; }
     .toast { position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%) translateY(10px); background: #090514; border: 2px solid var(--gold); padding: 10px 18px; border-radius: 999px; font-weight: 900; font-size: 13px; opacity: 0; transition: all 0.2s ease; z-index: 95; pointer-events: none; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -305,7 +306,7 @@
       <section id="tabLobby">
         <div class="banner-hero">
           <div>
-            <div style="font-size:18px;font-weight:900;">LUCKY 101 PKR LOUNGE</div>
+            <div style="font-size:18px;font-weight:900;">LUCKY ONE PKR LOUNGE</div>
             <div style="font-size:12px;color:#e2e8f0;">Easypaisa Deposit • JazzCash &amp; Easypaisa Withdraw • 30s Synced Rounds</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -545,9 +546,18 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const DB_KEY = 'lucky101_pkr_v5_users', SES_KEY = 'lucky101_pkr_v5_ses', REQ_KEY = 'lucky101_pkr_v5_reqs';
+    const DB_KEY = 'luckyone_pkr_v6_users', SES_KEY = 'luckyone_pkr_v6_ses', REQ_KEY = 'luckyone_pkr_v6_reqs';
     const DAILY_TOTAL_AV = 2880;
     let authMode='login', tier=100, admOpen=false, soundOn=true;
+
+    // Prevent iOS/Android pinch & double-tap zoom
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', (e) => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300) e.preventDefault();
+      lastTouchEnd = now;
+    }, { passive: false });
+    document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
 
     function seededRand(seed){ let x=Math.sin(seed*12.9898+78.233)*43758.5453; return x-Math.floor(x); }
     function sampleCrashPoint(roundId){
@@ -558,11 +568,15 @@
       return Number((8.8 + seededRand(roundId * 37) * 14.0).toFixed(2));
     }
 
+    // Stronger mobile audio unlock + SFX
     let audioCtx = null;
     function unlockAudio(){
       try{
         if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
         if(audioCtx.state==='suspended') audioCtx.resume();
+        const buf = audioCtx.createBuffer(1, 1, 22050);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf; src.connect(audioCtx.destination); src.start(0);
       }catch(_){}
     }
     window.addEventListener('pointerdown', unlockAudio, {passive:true});
@@ -577,25 +591,34 @@
         const o = audioCtx.createOscillator(), g = audioCtx.createGain();
         o.connect(g); g.connect(audioCtx.destination);
         if(type==='tick'){
-          o.type='sine'; o.frequency.setValueAtTime(920,now);
-          g.gain.setValueAtTime(0.05,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.07);
-          o.start(now); o.stop(now+0.08);
+          o.type='sine'; o.frequency.setValueAtTime(980,now);
+          g.gain.setValueAtTime(0.14,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.09);
+          o.start(now); o.stop(now+0.1);
         } else if(type==='bet'){
-          o.type='triangle'; o.frequency.setValueAtTime(520,now); o.frequency.exponentialRampToValueAtTime(780,now+0.08);
-          g.gain.setValueAtTime(0.07,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.1);
-          o.start(now); o.stop(now+0.11);
+          o.type='triangle'; o.frequency.setValueAtTime(520,now); o.frequency.exponentialRampToValueAtTime(840,now+0.09);
+          g.gain.setValueAtTime(0.18,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.12);
+          o.start(now); o.stop(now+0.13);
+        } else if(type==='flip'){
+          o.type='triangle'; o.frequency.setValueAtTime(420,now); o.frequency.exponentialRampToValueAtTime(640,now+0.06);
+          g.gain.setValueAtTime(0.14,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.08);
+          o.start(now); o.stop(now+0.09);
         } else if(type==='win'){
-          o.type='sine'; o.frequency.setValueAtTime(660,now); o.frequency.setValueAtTime(880,now+0.08); o.frequency.setValueAtTime(1180,now+0.16);
-          g.gain.setValueAtTime(0.08,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.3);
-          o.start(now); o.stop(now+0.32);
+          o.type='sine'; o.frequency.setValueAtTime(660,now); o.frequency.setValueAtTime(880,now+0.08); o.frequency.setValueAtTime(1240,now+0.16);
+          g.gain.setValueAtTime(0.2,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.34);
+          o.start(now); o.stop(now+0.36);
         } else {
-          o.type='sawtooth'; o.frequency.setValueAtTime(280,now); o.frequency.exponentialRampToValueAtTime(110,now+0.24);
-          g.gain.setValueAtTime(0.06,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.26);
-          o.start(now); o.stop(now+0.28);
+          o.type='sawtooth'; o.frequency.setValueAtTime(280,now); o.frequency.exponentialRampToValueAtTime(105,now+0.25);
+          g.gain.setValueAtTime(0.16,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.28);
+          o.start(now); o.stop(now+0.3);
         }
       }catch(_){}
     }
-    function toggleSound(){ soundOn=!soundOn; document.getElementById('sndIcon').textContent=soundOn?'🔊':'🔇'; unlockAudio(); }
+    function toggleSound(){
+      soundOn=!soundOn;
+      document.getElementById('sndIcon').textContent=soundOn?'🔊':'🔇';
+      unlockAudio();
+      if(soundOn) playSfx('bet');
+    }
 
     function flyChip(amount, fromEl, toEl){
       const r1 = fromEl ? fromEl.getBoundingClientRect() : {left:window.innerWidth/2, top:window.innerHeight-120, width:40, height:40};
@@ -884,7 +907,7 @@
       const res=dR===tR?'TIE':(dR>tR?'D':'T');
       const cD=document.getElementById('cardD'), cT=document.getElementById('cardT');
       cD.innerHTML=RANKS[dR-1]+'<br/>♥'; cT.innerHTML=RANKS[tR-1]+'<br/>♦';
-      cD.classList.add('flip'); cT.classList.add('flip');
+      cD.classList.add('flip'); cT.classList.add('flip'); playSfx('flip');
       setTimeout(()=>{cD.classList.remove('flip');cT.classList.remove('flip');},400);
       document.getElementById('zoneD').classList.toggle('win',res==='D');
       document.getElementById('zoneT').classList.toggle('win',res==='T');
