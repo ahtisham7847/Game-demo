@@ -122,7 +122,7 @@
     @keyframes boomShake { 0%,100%{transform:translate(0,0)} 25%{transform:translate(-8px,4px)} 75%{transform:translate(8px,-4px)} }
     .bet-banner {
       position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
-      background: rgba(34,197,94,0.2); border: 1.5px solid #4ade80; color: #bbf7d0;
+      background: rgba(34,197,94,0.22); border: 1.5px solid #4ade80; color: #bbf7d0;
       padding: 6px 16px; border-radius: 999px; font-size: 13px; font-weight: 900;
     }
     .cash-stamp {
@@ -141,22 +141,88 @@
     .feed-row.me { border: 1px solid var(--gold); background: rgba(255,212,71,0.14); }
     .feed-empty { text-align: center; color: #94a3b8; font-size: 12px; padding: 24px 8px; }
 
-    /* DRAGON TIGER */
+    /* DRAGON TIGER PRO TABLE */
+    .dt-felt {
+      position: relative; padding: 18px; border-radius: 22px; overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255,212,71,0.18), transparent 48%),
+        radial-gradient(circle at 50% 55%, #0f766e, #064e3b 65%, #022c22);
+      border: 3px solid var(--gold); box-shadow: inset 0 0 36px rgba(0,0,0,0.65);
+    }
+    .dt-shoe {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      background: rgba(15,23,42,0.85); border: 1.5px solid rgba(255,212,71,0.65);
+      color: var(--gold); font-size: 11px; font-weight: 900; padding: 3px 14px; border-radius: 999px;
+      letter-spacing: 0.6px;
+    }
     .dt-arena {
-      display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center;
-      padding: 18px; border-radius: 18px; background: radial-gradient(circle,#065f46,#022c22); border: 2px solid var(--gold);
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: stretch; margin-top: 22px;
     }
-    .flip-wrap { perspective: 900px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-    .flip-card { width: 96px; height: 136px; position: relative; transform-style: preserve-3d; transition: transform 0.6s ease; }
+    @media (max-width: 720px) { .dt-arena { grid-template-columns: 1fr; } }
+    .dt-zone {
+      position: relative; background: rgba(0,0,0,0.28); border: 2px solid rgba(255,255,255,0.18);
+      border-radius: 18px; padding: 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .dt-zone.winner {
+      border-color: var(--gold); transform: translateY(-3px);
+      box-shadow: 0 0 28px rgba(255,212,71,0.5), inset 0 0 24px rgba(255,212,71,0.16);
+    }
+    .crown-tag {
+      position: absolute; top: -11px; background: linear-gradient(90deg,#fde047,#f59e0b);
+      color: #2b1200; font-size: 10px; font-weight: 900; padding: 2px 10px; border-radius: 999px;
+      border: 1.5px solid #fff; opacity: 0; transform: scale(0.7); transition: all 0.25s ease;
+    }
+    .dt-zone.winner .crown-tag { opacity: 1; transform: scale(1); }
+    .flip-wrap { perspective: 950px; }
+    .flip-card {
+      width: 102px; height: 144px; position: relative; transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flip-card.dealing { animation: dealSlide 0.42s ease-out; }
+    @keyframes dealSlide {
+      0% { transform: translate(0, -110px) scale(0.7) rotate(-14deg); opacity: 0.2; }
+      100% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+    }
     .flip-card.flipped { transform: rotateY(180deg); }
-    .face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 26px; border: 2px solid #fff; }
-    .face.back { background: repeating-linear-gradient(45deg,#7c2d12,#7c2d12 8px,#431407 8px,#431407 16px); color: var(--gold); }
-    .face.front { transform: rotateY(180deg); background: #fff; color: #0f172a; }
-    .face.front.red { color: #dc2626; }
-    .pool-strip {
-      margin-top: 4px; background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.22);
-      border-radius: 10px; padding: 4px 10px; font-size: 11px; text-align: center; min-width: 128px;
+    .face {
+      position: absolute; inset: 0; backface-visibility: hidden; border-radius: 13px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 900; border: 2px solid #fff; box-shadow: 0 10px 20px rgba(0,0,0,0.45);
     }
+    .face.back {
+      background: repeating-linear-gradient(45deg,#7c2d12,#7c2d12 8px,#431407 8px,#431407 16px);
+      color: var(--gold); font-size: 28px;
+    }
+    .face.front { transform: rotateY(180deg); background: linear-gradient(180deg,#ffffff,#e2e8f0); color: #0f172a; font-size: 30px; }
+    .face.front.red { color: #dc2626; }
+    .dt-side-title { font-size: 15px; font-weight: 900; letter-spacing: 0.8px; }
+    .dt-side-title.d { color: var(--gold); }
+    .dt-side-title.t { color: var(--cyan); }
+    .pool-strip {
+      width: 100%; background: rgba(0,0,0,0.48); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 12px; padding: 6px 10px; font-size: 12px; font-weight: 800;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .chip-stack { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; min-height: 24px; }
+    .mini-chip {
+      padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 900; color: #fff;
+      border: 1.5px dashed rgba(255,255,255,0.75); animation: chipPop 0.25s ease-out;
+    }
+    @keyframes chipPop { 0%{transform:scale(0.4)} 100%{transform:scale(1)} }
+    .mini-chip.c100 { background: #0284c7; }
+    .mini-chip.c500 { background: #7e22ce; }
+    .mini-chip.c1000 { background: #b45309; }
+    .mini-chip.c3000 { background: #b91c1c; }
+    .dt-bets-list {
+      width: 100%; max-height: 98px; overflow: hidden; display: flex; flex-direction: column; gap: 4px;
+      font-size: 11px;
+    }
+    .dt-bet-item {
+      display: flex; justify-content: space-between; background: rgba(255,255,255,0.08);
+      padding: 4px 8px; border-radius: 8px;
+    }
+    .dt-bet-item.me { border: 1px solid var(--gold); background: rgba(255,212,71,0.18); font-weight: 900; }
 
     /* CHIPS */
     .chips-bar {
@@ -178,6 +244,7 @@
       color: #fff; font-weight: 900; padding: 11px 20px; border-radius: 12px; cursor: pointer; font-size: 14px;
     }
     .action-btn.gold { background: linear-gradient(180deg,#fde047,#d97706); border-color: #fff; color: #3b1706; }
+    .action-btn.cyan { background: linear-gradient(180deg,#38bdf8,#0369a1); border-color: #bae6fd; color: #fff; }
     .action-btn.red { background: linear-gradient(180deg,#fb7185,#be123c); border-color: #fecdd3; }
     .action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
@@ -222,7 +289,7 @@
 
   <div class="marquee">
     <div class="marquee-inner">
-      ✈️ Aviator: 2,880 Daily Games (10s Betting Window + 20s Flight) &nbsp; • &nbsp; 🐉 Dragon Tiger: Live Side Pools &amp; Real Streaks &nbsp; • &nbsp; Coins: 100 / 500 / 1000 / 3000!
+      ✈️ Aviator: 2,880 Daily Games (10s Betting + 20s Flight) &nbsp; • &nbsp; 🐉 Dragon Tiger: Dealer Shoe, Chip Stacks &amp; Live Side Bets &nbsp; • &nbsp; Coins: 100 / 500 / 1000 / 3000!
     </div>
   </div>
 
@@ -261,10 +328,10 @@
           </div>
           <div class="g-card dt" onclick="goTab('dt')">
             <span class="hot-tag">Hot</span>
-            <span class="jackpot-tag">LIVE POOL</span>
+            <span class="jackpot-tag">LIVE SHOE</span>
             <div class="card-art">🐉🆚🐯</div>
             <div class="card-title">DRAGON TIGER</div>
-            <div class="card-sub">Real Streaks • Live Side Stakes</div>
+            <div class="card-sub">Dealer Shoe • Side Bet Stacks</div>
           </div>
         </div>
       </section>
@@ -315,25 +382,45 @@
         </div>
       </section>
 
-      <!-- DRAGON TIGER -->
+      <!-- DRAGON TIGER PRO -->
       <section id="tabDt" class="stage-panel hidden">
         <div class="stage-head">
           <button class="back-btn" onclick="goTab('lobby')">⬅ Lobby</button>
           <strong style="font-size:18px;">DRAGON TIGER LIVE</strong>
-          <span class="pill" id="dtHist">—</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <span class="pill" id="dtShoeTimer">DEAL: 10s</span>
+            <span class="pill" id="dtHist">—</span>
+          </div>
         </div>
 
-        <div class="dt-arena">
-          <div class="flip-wrap">
-            <div class="flip-card" id="cDragon"><div class="face back">?</div><div class="face front" id="fDragon">A♠</div></div>
-            <strong>DRAGON</strong>
-            <div class="pool-strip" id="dtPoolD">0 Players • 0 Coins</div>
-          </div>
-          <div style="font-weight:900;font-size:22px;color:var(--gold);">VS</div>
-          <div class="flip-wrap">
-            <div class="flip-card" id="cTiger"><div class="face back">?</div><div class="face front red" id="fTiger">K♥</div></div>
-            <strong>TIGER</strong>
-            <div class="pool-strip" id="dtPoolT">0 Players • 0 Coins</div>
+        <div class="dt-felt">
+          <div class="dt-shoe" id="dtShoeStatus">SHOE #1 • BETTING OPEN</div>
+          <div class="dt-arena">
+            <div class="dt-zone" id="zoneDragon">
+              <span class="crown-tag">DRAGON WINS</span>
+              <div class="dt-side-title d">DRAGON</div>
+              <div class="flip-wrap">
+                <div class="flip-card" id="cDragon"><div class="face back">?</div><div class="face front" id="fDragon">A♠</div></div>
+              </div>
+              <div class="pool-strip"><span id="dtPoolD">0 Players</span><strong style="color:var(--gold);" id="dtCoinsD">0 Coins</strong></div>
+              <div class="chip-stack" id="chipsD"></div>
+              <div class="dt-bets-list" id="betsD"></div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:center;">
+              <span class="pill" style="font-weight:900;font-size:16px;color:var(--gold);">VS</span>
+            </div>
+
+            <div class="dt-zone" id="zoneTiger">
+              <span class="crown-tag">TIGER WINS</span>
+              <div class="dt-side-title t">TIGER</div>
+              <div class="flip-wrap">
+                <div class="flip-card" id="cTiger"><div class="face back">?</div><div class="face front red" id="fTiger">K♥</div></div>
+              </div>
+              <div class="pool-strip"><span id="dtPoolT">0 Players</span><strong style="color:var(--cyan);" id="dtCoinsT">0 Coins</strong></div>
+              <div class="chip-stack" id="chipsT"></div>
+              <div class="dt-bets-list" id="betsT"></div>
+            </div>
           </div>
         </div>
 
@@ -347,9 +434,9 @@
         </div>
 
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-          <button class="action-btn gold" onclick="betDT('DRAGON')">Bet DRAGON</button>
-          <button class="action-btn" onclick="betDT('TIGER')">Bet TIGER</button>
-          <span class="pill" id="dtState">Watching Live Table</span>
+          <button class="action-btn gold" id="btnBetD" onclick="betDT('DRAGON')">Bet DRAGON</button>
+          <button class="action-btn cyan" id="btnBetT" onclick="betDT('TIGER')">Bet TIGER</button>
+          <span class="pill" id="dtState">Watching Live Shoe</span>
         </div>
       </section>
 
@@ -391,11 +478,10 @@
 
   <script>
     const CYCLE = [0,1,0,0,1,0,1,0,0,1];
-    const DB_KEY = 'vip_hub_v2_users', SES_KEY = 'vip_hub_v2_ses';
-    const DAILY_TOTAL_AV = 2880; // 24h * 60m * 2 (30s per game)
+    const DB_KEY = 'vip_hub_v3_users', SES_KEY = 'vip_hub_v3_ses';
+    const DAILY_TOTAL_AV = 2880;
     let authMode='login', tier=100, admOpen=false;
 
-    // Deterministic seeded helper so outcomes & crashes change every day
     function seededRand(seed){
       let x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
       return x - Math.floor(x);
@@ -406,7 +492,7 @@
     let trail=[], particles=[], currentRoundFeed=[];
 
     // Dragon Tiger state
-    let dtLast=-1, dtBet=null, dtHist=['D','D','T','D','T','T'];
+    let dtRoundId=-1, dtBet=null, dtHist=['D','D','T','D','T','T'], dtSideBets={DRAGON:[],TIGER:[]};
 
     const loadDB=()=>JSON.parse(localStorage.getItem(DB_KEY)||'{}');
     const saveDB=(d)=>localStorage.setItem(DB_KEY,JSON.stringify(d));
@@ -472,12 +558,12 @@
       return {db,u,win};
     }
 
-    // AVIATOR FEED (Hidden after crash so no stale bets show)
+    // AVIATOR FEED (Hidden after crash)
     function buildAvFeed(roundId){
-      const names=['Ali','Zain','Bilal','Usman','Tariq','Hamza','Sana','Dani','Noor','Raza','Saad','Faisal'];
+      const names=['Ali','Zain','Bilal','Usman','Tariq','Hamza','Sana','Dani','Noor','Raza'];
       const stakes=[100,500,1000,3000];
-      const count = 5 + Math.floor(seededRand(roundId*13)*5);
-      currentRoundFeed = Array.from({length:count},(_,i)=>{
+      const count=5+Math.floor(seededRand(roundId*13)*5);
+      currentRoundFeed=Array.from({length:count},(_,i)=>{
         const r=seededRand(roundId*31+i*17);
         return {name:names[Math.floor(r*names.length)]+'_'+(10+Math.floor(r*89)), coins:stakes[Math.floor(r*4)], me:false};
       });
@@ -490,17 +576,12 @@
         box.innerHTML='<div class="feed-empty">Round ended — next betting window starting...</div>';
         return;
       }
-      const list = [...currentRoundFeed];
+      const list=[...currentRoundFeed];
       if(avStake>0&&me()) list.unshift({name:me().name, coins:avStake, me:true, status:avCashed?'CASHED':'LIVE'});
-      const total = list.reduce((s,x)=>s+x.coins,0);
+      const total=list.reduce((s,x)=>s+x.coins,0);
       document.getElementById('feedTotal').textContent=`${total} Coins`;
       document.getElementById('avLiveCount').textContent=`Players: ${list.length}`;
-      box.innerHTML = list.map(p=>`
-        <div class="feed-row ${p.me?'me':''}">
-          <span>${p.name}</span>
-          <strong style="color:var(--gold);">${p.coins}</strong>
-          <span style="color:${p.status==='CASHED'?'#4ade80':'#38bdf8'};">${p.status||'BET'}</span>
-        </div>`).join('');
+      box.innerHTML=list.map(p=>`<div class="feed-row ${p.me?'me':''}"><span>${p.name}</span><strong style="color:var(--gold);">${p.coins}</strong><span style="color:${p.status==='CASHED'?'#4ade80':'#38bdf8'};">${p.status||'BET'}</span></div>`).join('');
     }
 
     // AVIATOR CANVAS
@@ -521,8 +602,7 @@
       avCtx.restore();
     }
     function renderAviator(isBetting, elapsedInFlight, multVal, crashed){
-      const w=840, h=320;
-      avCtx.clearRect(0,0,w,h);
+      const w=840, h=320; avCtx.clearRect(0,0,w,h);
       avCtx.strokeStyle='rgba(255,255,255,0.06)';
       for(let x=0;x<w;x+=70){avCtx.beginPath();avCtx.moveTo(x,0);avCtx.lineTo(x,h);avCtx.stroke();}
       if(isBetting){
@@ -537,93 +617,99 @@
       const px=80+prog*(w-180);
       const py=h-46-Math.pow(prog,1.28)*(h-120)+Math.sin(prog*14+avRoundId)*10;
       trail.push({x:px,y:py}); if(trail.length>55) trail.shift();
-      if(trail.length>1){
-        avCtx.beginPath(); avCtx.moveTo(trail[0].x,trail[0].y);
-        for(const pt of trail) avCtx.lineTo(pt.x,pt.y);
-        avCtx.strokeStyle=crashed?'#ff3b5c':'#38bdf8'; avCtx.lineWidth=4; avCtx.stroke();
-      }
-      if(crashed&&!avExploded){
-        avExploded=true; spawnExplosion(px,py);
-        document.getElementById('avMult').classList.add('boom');
-        setTimeout(()=>document.getElementById('avMult').classList.remove('boom'),700);
-      }
+      if(trail.length>1){avCtx.beginPath();avCtx.moveTo(trail[0].x,trail[0].y);for(const pt of trail)avCtx.lineTo(pt.x,pt.y);avCtx.strokeStyle=crashed?'#ff3b5c':'#38bdf8';avCtx.lineWidth=4;avCtx.stroke();}
+      if(crashed&&!avExploded){avExploded=true;spawnExplosion(px,py);document.getElementById('avMult').classList.add('boom');setTimeout(()=>document.getElementById('avMult').classList.remove('boom'),700);}
       drawPlane(px,py,-0.35-prog*0.22,crashed);
       particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life-=0.03;avCtx.globalAlpha=Math.max(0,p.life);avCtx.fillStyle=p.color;avCtx.beginPath();avCtx.arc(p.x,p.y,4,0,Math.PI*2);avCtx.fill();});
       avCtx.globalAlpha=1; particles=particles.filter(p=>p.life>0);
       document.getElementById('avMult').textContent=crashed?`CRASH ${multVal.toFixed(2)}x`:`${multVal.toFixed(2)}x`;
       document.getElementById('avPhase').textContent=crashed?'Crashed':'In Flight';
     }
-
     function avPlaceBet(){
-      const nowSec=Math.floor(Date.now()/1000)%30;
-      if(nowSec>=10) return openNotice('Bet sirf pehle 10 seconds mein lag sakta hai!');
+      if((Math.floor(Date.now()/1000)%30)>=10) return openNotice('Bet sirf pehle 10 seconds mein lag sakta hai!');
       const u=me(); if(!u||u.blocked) return;
       if(avStake>0) return openNotice('Bet already locked!');
       if(u.balance<tier) return openNotice('Insufficient coins!');
       const db=loadDB(); db[u.phone].balance-=tier; saveDB(db); syncUI();
       avStake=tier; avCashed=false; avForcedCrash=false;
       document.getElementById('avStakePill').textContent=`Stake: ${avStake}`;
-      renderAvFeed(false);
-      openNotice(`Bet ${avStake} locked for takeoff!`);
+      renderAvFeed(false); openNotice(`Bet ${avStake} locked for takeoff!`);
     }
     function avCashOut(){
-      const nowSec=Math.floor(Date.now()/1000)%30;
-      if(nowSec<10) return openNotice('Plane takeoff ka wait karein!');
+      if((Math.floor(Date.now()/1000)%30)<10) return openNotice('Takeoff ka wait karein!');
       const u=me(); if(!u||!avStake||avCashed) return;
-      avCashed=true;
-      const {db,u:rec,win}=consumeCycle(u.phone,avStake);
-      if(win){
-        const pay=avStake*2; rec.balance+=pay;
-        const s=document.getElementById('cashStamp'); s.textContent=`CASHED OUT +${pay}`; s.classList.add('show');
-        setTimeout(()=>s.classList.remove('show'),1400);
-        openNotice(`Instant Cash Out +${pay}`);
-      } else {
-        avForcedCrash=true;
-        openNotice(`Crashed! -${avStake}`);
-      }
-      saveDB(db); syncUI(); avStake=0;
-      document.getElementById('avStakePill').textContent='No Stake';
-      document.getElementById('avCashBtn').disabled=true;
-      renderAvFeed(avForcedCrash);
+      avCashed=true; const {db,u:rec,win}=consumeCycle(u.phone,avStake);
+      if(win){const pay=avStake*2; rec.balance+=pay; const s=document.getElementById('cashStamp'); s.textContent=`CASHED OUT +${pay}`; s.classList.add('show'); setTimeout(()=>s.classList.remove('show'),1400); openNotice(`Instant Cash Out +${pay}`);}
+      else{avForcedCrash=true; openNotice(`Crashed! -${avStake}`);}
+      saveDB(db); syncUI(); avStake=0; document.getElementById('avStakePill').textContent='No Stake'; document.getElementById('avCashBtn').disabled=true; renderAvFeed(avForcedCrash);
     }
 
-    // DRAGON TIGER (Realistic non-alternating streaks + live side pools)
+    // DRAGON TIGER PRO (16s Shoe: 10s Bet + 6s Deal/Reveal)
     const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
-    function runDT(r){
-      dtLast=r;
+    function seedDtBets(roundId){
+      const names=['Ali_77','Sana_V','Zain_92','Bilal_X','Noor_P','Tariq_K','Hamza_4','Raza_11'];
+      const stakes=[100,500,1000,3000];
+      const build=(side,salt)=>Array.from({length:3+Math.floor(seededRand(roundId*19+salt)*3)},(_,i)=>{
+        const r=seededRand(roundId*37+salt*13+i*7);
+        return {name:names[Math.floor(r*names.length)], coins:stakes[Math.floor(r*4)], me:false};
+      });
+      dtSideBets={DRAGON:build('DRAGON',1), TIGER:build('TIGER',2)};
+      renderDtPools();
+    }
+    function renderDtPools(){
+      for(const [side,k] of [['DRAGON','D'],['TIGER','T']]){
+        const list=dtSideBets[side];
+        const sum=list.reduce((s,x)=>s+x.coins,0);
+        document.getElementById('dtPool'+k).textContent=`${list.length} Players`;
+        document.getElementById('dtCoins'+k).textContent=`${sum} Coins`;
+        document.getElementById('chips'+k).innerHTML=list.slice(0,6).map(x=>`<span class="mini-chip c${x.coins}">${x.coins}</span>`).join('');
+        document.getElementById('bets'+k).innerHTML=list.slice(0,4).map(x=>`<div class="dt-bet-item ${x.me?'me':''}"><span>${x.name}</span><strong>${x.coins}</strong></div>`).join('');
+      }
+    }
+    function initDtRound(roundId){
+      dtRoundId=roundId; dtBet=null;
+      document.getElementById('zoneDragon').classList.remove('winner');
+      document.getElementById('zoneTiger').classList.remove('winner');
       const cD=document.getElementById('cDragon'), cT=document.getElementById('cTiger');
-      cD.classList.remove('flipped'); cT.classList.remove('flipped');
-      // Update realistic live pool totals on both sides
-      const dPlayers=8+Math.floor(seededRand(r*7)*19), tPlayers=8+Math.floor(seededRand(r*11)*19);
-      const dCoins=dPlayers*(200+Math.floor(seededRand(r*5)*4)*300);
-      const tCoins=tPlayers*(200+Math.floor(seededRand(r*9)*4)*300);
-      document.getElementById('dtPoolD').textContent=`${dPlayers} Players • ${dCoins} Coins`;
-      document.getElementById('dtPoolT').textContent=`${tPlayers} Players • ${tCoins} Coins`;
-
+      cD.classList.remove('flipped','dealing'); cT.classList.remove('flipped','dealing');
+      void cD.offsetWidth; void cT.offsetWidth;
+      cD.classList.add('dealing'); setTimeout(()=>cT.classList.add('dealing'),120);
+      seedDtBets(roundId);
+      document.getElementById('dtState').textContent='Watching Live Shoe';
+    }
+    function revealDtRound(roundId){
+      const dRank=1+Math.floor(seededRand(roundId*29+3)*13);
+      const tRank=1+Math.floor(seededRand(roundId*41+9)*13);
+      const dWin = dRank >= tRank;
+      document.getElementById('fDragon').textContent=RANKS[dRank-1]+'♠';
+      document.getElementById('fTiger').textContent=RANKS[tRank-1]+'♥';
+      const cD=document.getElementById('cDragon'), cT=document.getElementById('cTiger');
+      cD.classList.add('flipped'); setTimeout(()=>cT.classList.add('flipped'),180);
       setTimeout(()=>{
-        const dRank=1+Math.floor(seededRand(r*19+1)*13);
-        const tRank=1+Math.floor(seededRand(r*23+7)*13);
-        const dWin = dRank >= tRank;
-        document.getElementById('fDragon').textContent=RANKS[dRank-1]+'♠';
-        document.getElementById('fTiger').textContent=RANKS[tRank-1]+'♥';
-        cD.classList.add('flipped'); setTimeout(()=>cT.classList.add('flipped'),120);
-        dtHist=[dWin?'D':'T',...dtHist.slice(0,7)];
-        document.getElementById('dtHist').textContent=dtHist.join(' • ');
-        if(dtBet&&me()){
-          const {side,stake}=dtBet;
-          const {db,u,win}=consumeCycle(me().phone,stake);
-          if(win){u.balance+=stake*2; openNotice(`DT WIN +${stake*2} (${side})`);}
-          else openNotice(`DT LOSS -${stake} (${side})`);
-          saveDB(db); syncUI(); dtBet=null; document.getElementById('dtState').textContent='Watching Live Table';
-        }
-      },250);
+        document.getElementById('zoneDragon').classList.toggle('winner',dWin);
+        document.getElementById('zoneTiger').classList.toggle('winner',!dWin);
+      },420);
+      dtHist=[dWin?'D':'T',...dtHist.slice(0,7)];
+      document.getElementById('dtHist').textContent=dtHist.join(' • ');
+      if(dtBet&&me()){
+        const {side,stake}=dtBet;
+        const {db,u,win}=consumeCycle(me().phone,stake);
+        if(win){u.balance+=stake*2; openNotice(`DT WIN +${stake*2} (${side})`);}
+        else openNotice(`DT LOSS -${stake} (${side})`);
+        saveDB(db); syncUI(); dtBet=null;
+      }
     }
     function betDT(side){
+      const sec=Math.floor(Date.now()/1000)%16;
+      if(sec>=10) return openNotice('Shoe deal chal raha hai — next shoe ka wait karein!');
       const u=me(); if(!u||u.blocked) return;
-      if(dtBet) return openNotice('Bet already locked!');
+      if(dtBet) return openNotice('Bet already locked for this shoe!');
       if(u.balance<tier) return openNotice('Insufficient coins!');
       const db=loadDB(); db[u.phone].balance-=tier; saveDB(db); syncUI();
-      dtBet={side,stake:tier}; document.getElementById('dtState').textContent=`Locked ${tier} on ${side}`;
+      dtBet={side,stake:tier};
+      dtSideBets[side].unshift({name:u.name, coins:tier, me:true});
+      renderDtPools();
+      document.getElementById('dtState').textContent=`Locked ${tier} on ${side}`;
       openNotice(`Bet ${tier} on ${side}`);
     }
 
@@ -653,43 +739,44 @@
       }
     }
 
-    // MAIN 30s LOOP (10s Betting + 20s Flight)
+    let dtRevealedForRound = -1;
     setInterval(()=>{
       const now=new Date(), nowMs=now.getTime(), nowSec=Math.floor(nowMs/1000);
-      const secOfDay = now.getHours()*3600 + now.getMinutes()*60 + now.getSeconds();
-      const dayKey = now.getFullYear()*10000 + (now.getMonth()+1)*100 + now.getDate();
-      const dailyGameNum = Math.floor(secOfDay / 30) + 1;
-      const roundId = dayKey * 10000 + dailyGameNum;
-      const secInRound = (nowMs % 30000) / 1000;
-      const isBetting = secInRound < 10;
-      const elapsedFlight = Math.max(0, secInRound - 10);
+      const secOfDay=now.getHours()*3600+now.getMinutes()*60+now.getSeconds();
+      const dayKey=now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();
 
+      // Aviator 30s loop (10s bet + 20s flight)
+      const dailyGameNum=Math.floor(secOfDay/30)+1;
+      const roundId=dayKey*10000+dailyGameNum;
+      const secInRound=(nowMs%30000)/1000;
+      const isBetting=secInRound<10;
+      const elapsedFlight=Math.max(0,secInRound-10);
       document.getElementById('avGameHeader').textContent=`AVIATOR — GAME #${dailyGameNum} / ${DAILY_TOTAL_AV}`;
       document.getElementById('lobbyGameNum').textContent=`GAME #${dailyGameNum} / ${DAILY_TOTAL_AV}`;
-
-      const dtRnd=Math.floor(nowSec/8);
-      if(dtRnd!==dtLast) runDT(dtRnd);
-
       if(roundId!==avRoundId){
-        avRoundId=roundId;
-        avCrashMult = Number((1.22 + seededRand(roundId)*4.95).toFixed(2));
+        avRoundId=roundId; avCrashMult=Number((1.22+seededRand(roundId)*4.95).toFixed(2));
         avExploded=false; avForcedCrash=false; trail=[];
         if(avStake>0&&!avCashed){avStake=0;document.getElementById('avStakePill').textContent='No Stake';}
         buildAvFeed(roundId);
       }
-
-      const multVal = Number((1 + Math.pow(elapsedFlight/20, 1.45) * 6.2).toFixed(2));
-      const crashed = !isBetting && (avForcedCrash || multVal >= avCrashMult);
-
-      document.getElementById('avPhaseTimer').textContent = isBetting
-        ? `BET: ${Math.ceil(10 - secInRound)}s`
-        : crashed ? `NEXT: ${Math.ceil(30 - secInRound)}s` : `FLIGHT: ${Math.ceil(30 - secInRound)}s`;
-
-      document.getElementById('avBetBtn').disabled = !isBetting || avStake > 0;
-      document.getElementById('avCashBtn').disabled = isBetting || crashed || avStake <= 0 || avCashed;
-
-      renderAviator(isBetting, elapsedFlight, crashed ? avCrashMult : multVal, crashed);
+      const multVal=Number((1+Math.pow(elapsedFlight/20,1.45)*6.2).toFixed(2));
+      const crashed=!isBetting&&(avForcedCrash||multVal>=avCrashMult);
+      document.getElementById('avPhaseTimer').textContent=isBetting?`BET: ${Math.ceil(10-secInRound)}s`:crashed?`NEXT: ${Math.ceil(30-secInRound)}s`:`FLIGHT: ${Math.ceil(30-secInRound)}s`;
+      document.getElementById('avBetBtn').disabled=!isBetting||avStake>0;
+      document.getElementById('avCashBtn').disabled=isBetting||crashed||avStake<=0||avCashed;
+      renderAviator(isBetting,elapsedFlight,crashed?avCrashMult:multVal,crashed);
       renderAvFeed(crashed);
+
+      // Dragon Tiger 16s shoe (10s betting + 6s reveal)
+      const dtSec=nowSec%16;
+      const dtRnd=Math.floor(nowSec/16);
+      if(dtRnd!==dtRoundId){ initDtRound(dtRnd); dtRevealedForRound=-1; }
+      const dtOpen=dtSec<10;
+      document.getElementById('dtShoeTimer').textContent=dtOpen?`BET: ${10-dtSec}s`:`DEAL: ${16-dtSec}s`;
+      document.getElementById('dtShoeStatus').textContent=dtOpen?`SHOE #${(dtRnd%999)+1} • BETTING OPEN`:`SHOE #${(dtRnd%999)+1} • REVEALING`;
+      document.getElementById('btnBetD').disabled=!dtOpen||!!dtBet;
+      document.getElementById('btnBetT').disabled=!dtOpen||!!dtBet;
+      if(!dtOpen && dtRevealedForRound!==dtRnd){ dtRevealedForRound=dtRnd; revealDtRound(dtRnd); }
     }, 80);
 
     syncUI();
