@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arcade Hub — Phone + Password Auth & Admin</title>
+  <style>
+    :root {
+      --bg: #0c1018; --panel: #151c2b; --panel-2: #1d273b; --text: #eef3ff;
+      --muted: #95a4c2; --accent: #38bdf8; --ok: #22c55e; --bad: #ef4444;
+      --warn: #f59e0b; --border: rgba(255,255,255,0.1);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+      padding: 14px 18px; background: var(--panel); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .pill { background: var(--panel-2); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 13px; }
+    button {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 14px; border-radius: 10px; cursor: pointer; font-weight: 600;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #061018; border: none; }
+    button.active { outline: 2px solid var(--accent); }
+    input, select {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 12px; border-radius: 9px; min-width: 190px;
+    }
+    .wrap { max-width: 1060px; margin: 18px auto; padding: 0 14px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .auth-box { max-width: 440px; margin: 32px auto; }
+    .log { background: #090d14; border: 1px solid var(--border); border-radius: 10px; padding: 10px; max-height: 170px; overflow: auto; font-size: 13px; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
+    .ok { color: var(--ok); } .bad { color: var(--bad); } .warn { color: var(--warn); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>Arcade Hub</strong> <span class="pill" id="clockView">00s</span></div>
+    <div class="row" style="margin:0;">
+      <span class="pill hidden" id="userBadge">User: —</span>
+      <span class="pill hidden" id="balBadge">Coins: 0</span>
+      <button id="tabGame" class="hidden" onclick="switchTab('game')">Games</button>
+      <button id="tabAdmin" onclick="switchTab('admin')">Admin Panel</button>
+      <button id="logoutBtn" class="hidden" onclick="logoutUser()">Logout</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <!-- AUTH SCREEN (SIGNUP / LOGIN) -->
+    <div id="viewAuth" class="card auth-box">
+      <div class="row">
+        <button id="modeLogin" class="active" onclick="setAuthMode('login')">Login</button>
+        <button id="modeSignup" onclick="setAuthMode('signup')">Sign Up</button>
+      </div>
+      <h3 id="authTitle">Login with Phone & Password</h3>
+      <div class="row"><input id="authPhone" type="tel" placeholder="Phone (e.g. 03001234567)" /></div>
+      <div class="row"><input id="authPass" type="password" placeholder="Password (min 6 chars)" /></div>
+      <div class="row"><button class="primary" onclick="submitAuth()">Continue</button></div>
+      <div id="authMsg" class="warn" style="font-size:13px;"></div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="viewGame" class="hidden">
+      <div class="card">
+        <div class="row">
+          <button id="g-dt" class="active" onclick="selectGame('dt')">Dragon Tiger</button>
+          <button id="g-av" onclick="selectGame('av')">Aviator</button>
+          <button id="g-pool" onclick="selectGame('pool')">8 Ball Pool (Bot)</button>
+        </div>
+        <div class="row">
+          <span style="color:var(--muted);font-size:14px;">Stake Tier:</span>
+          <button class="tier-btn active" data-tier="100" onclick="selectTier(100)">100</button>
+          <button class="tier-btn" data-tier="500" onclick="selectTier(500)">500</button>
+          <button class="tier-btn" data-tier="1000" onclick="selectTier(1000)">1000</button>
+          <button class="tier-btn" data-tier="3000" onclick="selectTier(3000)">3000</button>
+          <span class="pill" id="cycleInfo">Cycle: 1 / 10</span>
+        </div>
+      </div>
+
+      <div id="panel-dt" class="card">
+        <h3>Dragon Tiger</h3>
+        <div class="row">
+          <button class="primary" onclick="playRound('Dragon Tiger', 'DRAGON')">Bet DRAGON</button>
+          <button class="primary" onclick="playRound('Dragon Tiger', 'TIGER')">Bet TIGER</button>
+        </div>
+      </div>
+
+      <div id="panel-av" class="card hidden">
+        <h3>Aviator (30s Shared Clock)</h3>
+        <div class="pill" id="avMult" style="font-size:24px;margin-bottom:10px;">1.00x</div>
+        <div class="row"><button class="primary" onclick="playRound('Aviator', 'Stake & Fly')">Place Stake</button></div>
+      </div>
+
+      <div id="panel-pool" class="card hidden">
+        <h3>8 Ball Pool vs Bot</h3>
+        <div class="row"><button class="primary" onclick="playRound('8 Ball Pool', 'Bot Match')">Play Match</button></div>
+      </div>
+
+      <div class="card">
+        <h3>Activity Log</h3>
+        <div id="log" class="log"></div>
+      </div>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div id="viewAdmin" class="card hidden">
+      <h3>Admin Panel</h3>
+      <div id="adminLock" class="row">
+        <input id="adminPin" type="password" placeholder="Admin PIN (demo: 1234)" />
+        <button class="primary" onclick="unlockAdmin()">Unlock</button>
+      </div>
+      <div id="adminBody" class="hidden">
+        <div class="row">
+          <input id="targetPhone" placeholder="User Phone" />
+          <input id="targetCoins" type="number" placeholder="New Coin Balance" />
+          <button onclick="adminUpdateUser(false)">Set Balance</button>
+          <button onclick="adminUpdateUser(true)">Reset Cycles</button>
+        </div>
+        <div style="overflow:auto;">
+          <table>
+            <thead><tr><th>Phone</th><th>Coins</th><th>Tier Cycles (100/500/1000/3000)</th><th>Status</th></tr></thead>
+            <tbody id="usersTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CYCLE = [0, 1, 0, 0, 1, 0, 1, 0, 0, 1];
+    const DB_KEY = 'arcade_users_db_v1';
+    const SES_KEY = 'arcade_session_phone_v1';
+
+    let authMode = 'login';
+    let selectedGame = 'dt';
+    let selectedTier = 100;
+    let adminUnlocked = false;
+
+    const loadDB = () => JSON.parse(localStorage.getItem(DB_KEY) || '{}');
+    const saveDB = (db) => localStorage.setItem(DB_KEY, JSON.stringify(db));
+
+    function normalizePhone(raw) {
+      return (raw || '').replace(/[^\d+]/g, '').trim();
+    }
+
+    async function hashPass(password) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('modeLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('modeSignup').classList.toggle('active', mode === 'signup');
+      document.getElementById('authTitle').textContent = mode === 'login'
+        ? 'Login with Phone & Password'
+        : 'Create Account (Phone + Password)';
+      document.getElementById('authMsg').textContent = '';
+    }
+
+    async function submitAuth() {
+      const phone = normalizePhone(document.getElementById('authPhone').value);
+      const pass = document.getElementById('authPass').value;
+      const msg = document.getElementById('authMsg');
+
+      if (!/^\+?\d{10,15}$/.test(phone)) return (msg.textContent = 'Valid phone number enter karein (10-15 digits).');
+      if (pass.length < 6) return (msg.textContent = 'Password kam se kam 6 characters ka hona chahiye.');
+
+      const db = loadDB();
+      const passHash = await hashPass(pass);
+
+      if (authMode === 'signup') {
+        if (db[phone]) return (msg.textContent = 'Is phone number par account pehle se mojood hai.');
+        db[phone] = {
+          phone,
+          passHash,
+          balance: 2000,
+          blocked: false,
+          indices: { 100: 0, 500: 0, 1000: 0, 3000: 0 }
+        };
+        saveDB(db);
+        localStorage.setItem(SES_KEY, phone);
+        msg.textContent = '';
+        renderApp();
+      } else {
+        const user = db[phone];
+        if (!user || user.passHash !== passHash) return (msg.textContent = 'Phone number ya password ghalat hai.');
+        if (user.blocked) return (msg.textContent = 'Yeh account admin ne block kiya hua hai.');
+        localStorage.setItem(SES_KEY, phone);
+        msg.textContent = '';
+        renderApp();
+      }
+    }
+
+    function logoutUser() {
+      localStorage.removeItem(SES_KEY);
+      renderApp();
+    }
+
+    function getCurrentUser() {
+      const phone = localStorage.getItem(SES_KEY);
+      if (!phone) return null;
+      const db = loadDB();
+      return db[phone] || null;
+    }
+
+    function switchTab(tab) {
+      const user = getCurrentUser();
+      document.getElementById('viewAuth').classList.toggle('hidden', !!user || tab === 'admin');
+      document.getElementById('viewGame').classList.toggle('hidden', !user || tab !== 'game');
+      document.getElementById('viewAdmin').classList.toggle('hidden', tab !== 'admin');
+      if (tab === 'admin') renderUsersTable();
+    }
+
+    function selectGame(g) {
+      selectedGame = g;
+      ['dt', 'av', 'pool'].forEach(id => {
+        document.getElementById('g-' + id).classList.toggle('active', id === g);
+        document.getElementById('panel-' + id).classList.toggle('hidden', id !== g);
+      });
+    }
+
+    function selectTier(t) {
+      selectedTier = t;
+      document.querySelectorAll('.tier-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.tier) === t));
+      renderApp();
+    }
+
+    function logMsg(text, cls = '') {
+      const el = document.getElementById('log');
+      el.innerHTML = `<div class="${cls}">[${new Date().toLocaleTimeString()}] ${text}</div>` + el.innerHTML;
+    }
+
+    function playRound(gameName, label) {
+      const user = getCurrentUser();
+      if (!user) return;
+      const db = loadDB();
+      const u = db[user.phone];
+      if (u.blocked) return logMsg('Account blocked by admin.', 'bad');
+      if (u.balance < selectedTier) return logMsg(`Balance kam hai (${selectedTier} coins chahiye).`, 'bad');
+
+      u.balance -= selectedTier;
+      const step = u.indices[selectedTier] || 0;
+      const win = CYCLE[step % CYCLE.length] === 1;
+      u.indices[selectedTier] = (step + 1) % CYCLE.length;
+
+      if (win) {
+        u.balance += selectedTier * 2;
+        logMsg(`${gameName} (${label}) — Tier ${selectedTier}: WIN (+${selectedTier * 2})`, 'ok');
+      } else {
+        logMsg(`${gameName} (${label}) — Tier ${selectedTier}: LOSS (-${selectedTier})`, 'bad');
+      }
+      saveDB(db);
+      renderApp();
+    }
+
+    function unlockAdmin() {
+      adminUnlocked = document.getElementById('adminPin').value === '1234';
+      document.getElementById('adminBody').classList.toggle('hidden', !adminUnlocked);
+      if (!adminUnlocked) alert('Demo PIN 1234 hai.');
+      renderUsersTable();
+    }
+
+    function adminUpdateUser(resetOnly) {
+      const phone = normalizePhone(document.getElementById('targetPhone').value);
+      const db = loadDB();
+      if (!db[phone]) return alert('User nahi mila.');
+      if (resetOnly) {
+        db[phone].indices = { 100: 0, 500: 0, 1000: 0, 3000: 0 };
+      } else {
+        const coins = Number(document.getElementById('targetCoins').value);
+        if (Number.isFinite(coins) && coins >= 0) db[phone].balance = coins;
+      }
+      saveDB(db);
+      renderUsersTable();
+      renderApp();
+    }
+
+    function renderUsersTable() {
+      if (!adminUnlocked) return;
+      const db = loadDB();
+      const rows = Object.values(db).map(u => {
+        const idx = u.indices || { 100:0, 500:0, 1000:0, 3000:0 };
+        return `<tr>
+          <td>${u.phone}</td>
+          <td>${u.balance}</td>
+          <td>${idx[100]}/${idx[500]}/${idx[1000]}/${idx[3000]}</td>
+          <td>${u.blocked ? 'Blocked' : 'Active'}</td>
+        </tr>`;
+      }).join('');
+      document.getElementById('usersTable').innerHTML = rows || '<tr><td colspan="4">No users yet</td></tr>';
+    }
+
+    function renderApp() {
+      const user = getCurrentUser();
+      document.getElementById('userBadge').classList.toggle('hidden', !user);
+      document.getElementById('balBadge').classList.toggle('hidden', !user);
+      document.getElementById('tabGame').classList.toggle('hidden', !user);
+      document.getElementById('logoutBtn').classList.toggle('hidden', !user);
+
+      if (user) {
+        document.getElementById('userBadge').textContent = `User: ${user.phone}`;
+        document.getElementById('balBadge').textContent = `Coins: ${user.balance}`;
+        const step = (user.indices && user.indices[selectedTier]) || 0;
+        document.getElementById('cycleInfo').textContent = `Tier ${selectedTier} Step: ${step + 1} / 10`;
+        switchTab('game');
+      } else {
+        switchTab('auth');
+      }
+    }
+
+    setInterval(() => {
+      const sec = Math.floor(Date.now() / 1000) % 30;
+      document.getElementById('clockView').textContent = String(sec).padStart(2, '0') + 's';
+      document.getElementById('avMult').textContent = (1 + (sec / 30) * 2.4).toFixed(2) + 'x';
+    }, 250);
+
+    renderApp();
+  </script>
+</body>
+</html>
