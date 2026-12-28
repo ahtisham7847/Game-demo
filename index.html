@@ -3,70 +3,175 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arcade Hub — Phone + Password Auth & Admin</title>
+  <title>Arcade Hub Pro — Animated Virtual Coins</title>
   <style>
     :root {
-      --bg: #0c1018; --panel: #151c2b; --panel-2: #1d273b; --text: #eef3ff;
-      --muted: #95a4c2; --accent: #38bdf8; --ok: #22c55e; --bad: #ef4444;
-      --warn: #f59e0b; --border: rgba(255,255,255,0.1);
+      --bg: #070a12;
+      --panel: rgba(17, 24, 39, 0.86);
+      --panel-2: #162033;
+      --text: #f1f5ff;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --warn: #f59e0b;
+      --gold: #fbbf24;
+      --border: rgba(255,255,255,0.12);
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56,189,248,0.16), transparent 35%),
+        radial-gradient(circle at 85% 15%, rgba(168,85,247,0.16), transparent 40%),
+        var(--bg);
+    }
     header {
       display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
-      padding: 14px 18px; background: var(--panel); border-bottom: 1px solid var(--border);
-      position: sticky; top: 0; z-index: 10;
+      padding: 13px 18px; backdrop-filter: blur(12px); background: rgba(10,15,26,0.82);
+      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.4px; }
+    .logo-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 14px var(--accent);
     }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
-    .pill { background: var(--panel-2); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 13px; }
+    .pill {
+      background: var(--panel-2); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px; font-size: 13px;
+    }
+    .coins-pill { border-color: rgba(251,191,36,0.45); color: var(--gold); font-weight: 700; }
     button {
       background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-      padding: 9px 14px; border-radius: 10px; cursor: pointer; font-weight: 600;
+      padding: 9px 14px; border-radius: 11px; cursor: pointer; font-weight: 700;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
     }
-    button:hover { border-color: var(--accent); }
-    button.primary { background: var(--accent); color: #061018; border: none; }
-    button.active { outline: 2px solid var(--accent); }
+    button:hover { transform: translateY(-1px); border-color: var(--accent); }
+    button:active { transform: translateY(1px) scale(0.98); }
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), #0284c7);
+      color: #041019; border: none; box-shadow: 0 6px 20px rgba(56,189,248,0.28);
+    }
+    button.gold {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #150d00; border: none;
+    }
+    button.active { outline: 2px solid var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,0.18); }
     input, select {
       background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-      padding: 9px 12px; border-radius: 9px; min-width: 190px;
+      padding: 9px 12px; border-radius: 10px; min-width: 185px; outline: none;
     }
-    .wrap { max-width: 1060px; margin: 18px auto; padding: 0 14px; }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
-    .auth-box { max-width: 440px; margin: 32px auto; }
-    .log { background: #090d14; border: 1px solid var(--border); border-radius: 10px; padding: 10px; max-height: 170px; overflow: auto; font-size: 13px; color: var(--muted); }
+    input:focus { border-color: var(--accent); }
+    .wrap { max-width: 1080px; margin: 18px auto; padding: 0 14px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px; margin-bottom: 14px; box-shadow: 0 14px 36px rgba(0,0,0,0.32);
+    }
+    .auth-box { max-width: 430px; margin: 36px auto; }
+
+    /* Dragon Tiger 3D Cards */
+    .arena-dt {
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center;
+      background: radial-gradient(circle at center, rgba(34,197,94,0.16), rgba(8,15,24,0.92));
+      border: 1px solid rgba(34,197,94,0.25); border-radius: 16px; padding: 22px; margin: 12px 0;
+    }
+    .card-slot { display: flex; flex-direction: column; align-items: center; gap: 8px; perspective: 900px; }
+    .flip-card {
+      width: 112px; height: 158px; position: relative; transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flip-card.flipped { transform: rotateY(180deg); }
+    .face {
+      position: absolute; inset: 0; backface-visibility: hidden; border-radius: 14px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      border: 2px solid rgba(255,255,255,0.18); font-weight: 800;
+    }
+    .face.back {
+      background: repeating-linear-gradient(45deg, #1e293b, #1e293b 8px, #0f172a 8px, #0f172a 16px);
+      color: var(--gold); font-size: 24px;
+    }
+    .face.front {
+      transform: rotateY(180deg);
+      background: linear-gradient(160deg, #fff, #e2e8f0); color: #0f172a;
+    }
+    .face.front.red { color: #dc2626; }
+    .vs-badge {
+      font-weight: 900; font-size: 20px; padding: 10px 14px; border-radius: 999px;
+      background: rgba(255,255,255,0.08); border: 1px solid var(--border);
+    }
+
+    /* Aviator Stage */
+    .aviator-stage {
+      position: relative; height: 250px; border-radius: 16px; overflow: hidden;
+      background: linear-gradient(180deg, #071022 0%, #0d1b36 100%);
+      border: 1px solid var(--border); margin: 12px 0;
+    }
+    .aviator-stage canvas { width: 100%; height: 100%; display: block; }
+    .aviator-hud {
+      position: absolute; top: 14px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none;
+    }
+    .mult-big { font-size: 46px; font-weight: 900; color: var(--accent); text-shadow: 0 0 24px rgba(56,189,248,0.45); }
+    .mult-big.crashed { color: var(--bad); text-shadow: 0 0 24px rgba(239,68,68,0.55); animation: shake 0.35s ease; }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); }
+    }
+
+    /* Pool Canvas */
+    .pool-canvas {
+      width: 100%; border-radius: 16px; border: 8px solid #3b2314;
+      box-shadow: inset 0 0 36px rgba(0,0,0,0.65), 0 12px 28px rgba(0,0,0,0.45);
+      display: block; background: #0b4630;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 50;
+      padding: 12px 18px; border-radius: 12px; font-weight: 700; font-size: 14px;
+      background: #111827; border: 1px solid var(--border); box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+      opacity: 0; transform: translateY(14px); transition: all 0.25s ease; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.win { border-color: var(--ok); color: #86efac; }
+    .toast.loss { border-color: var(--bad); color: #fca5a5; }
+
+    .log { background: #060911; border: 1px solid var(--border); border-radius: 12px; padding: 10px; max-height: 165px; overflow: auto; font-size: 13px; color: var(--muted); }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: left; }
     .ok { color: var(--ok); } .bad { color: var(--bad); } .warn { color: var(--warn); }
     .hidden { display: none; }
   </style>
 </head>
 <body>
   <header>
-    <div><strong>Arcade Hub</strong> <span class="pill" id="clockView">00s</span></div>
+    <div class="brand"><span class="logo-dot"></span>ARCADE HUB PRO <span class="pill" id="clockView">00s</span></div>
     <div class="row" style="margin:0;">
       <span class="pill hidden" id="userBadge">User: —</span>
-      <span class="pill hidden" id="balBadge">Coins: 0</span>
+      <span class="pill coins-pill hidden" id="balBadge">0 Coins</span>
       <button id="tabGame" class="hidden" onclick="switchTab('game')">Games</button>
-      <button id="tabAdmin" onclick="switchTab('admin')">Admin Panel</button>
+      <button id="tabAdmin" onclick="switchTab('admin')">Admin</button>
       <button id="logoutBtn" class="hidden" onclick="logoutUser()">Logout</button>
     </div>
   </header>
 
   <div class="wrap">
-    <!-- AUTH SCREEN (SIGNUP / LOGIN) -->
+    <!-- AUTH -->
     <div id="viewAuth" class="card auth-box">
       <div class="row">
         <button id="modeLogin" class="active" onclick="setAuthMode('login')">Login</button>
         <button id="modeSignup" onclick="setAuthMode('signup')">Sign Up</button>
       </div>
-      <h3 id="authTitle">Login with Phone & Password</h3>
+      <h3 id="authTitle" style="margin:4px 0 12px;">Login with Phone & Password</h3>
       <div class="row"><input id="authPhone" type="tel" placeholder="Phone (e.g. 03001234567)" /></div>
       <div class="row"><input id="authPass" type="password" placeholder="Password (min 6 chars)" /></div>
-      <div class="row"><button class="primary" onclick="submitAuth()">Continue</button></div>
-      <div id="authMsg" class="warn" style="font-size:13px;"></div>
+      <div class="row"><button class="primary" onclick="submitAuth()">Enter Hub</button></div>
+      <div id="authMsg" class="bad" style="font-size:13px;"></div>
     </div>
 
-    <!-- GAME SCREEN -->
+    <!-- GAMES -->
     <div id="viewGame" class="hidden">
       <div class="card">
         <div class="row">
@@ -75,43 +180,87 @@
           <button id="g-pool" onclick="selectGame('pool')">8 Ball Pool (Bot)</button>
         </div>
         <div class="row">
-          <span style="color:var(--muted);font-size:14px;">Stake Tier:</span>
+          <span style="color:var(--muted);font-size:13px;">Stake Tier:</span>
           <button class="tier-btn active" data-tier="100" onclick="selectTier(100)">100</button>
           <button class="tier-btn" data-tier="500" onclick="selectTier(500)">500</button>
           <button class="tier-btn" data-tier="1000" onclick="selectTier(1000)">1000</button>
           <button class="tier-btn" data-tier="3000" onclick="selectTier(3000)">3000</button>
-          <span class="pill" id="cycleInfo">Cycle: 1 / 10</span>
+          <span class="pill" id="cycleInfo">Cycle Step: 1 / 10</span>
         </div>
       </div>
 
+      <!-- DRAGON TIGER -->
       <div id="panel-dt" class="card">
-        <h3>Dragon Tiger</h3>
+        <div class="row" style="justify-content:space-between;">
+          <h3 style="margin:0;">Dragon Tiger Arena</h3>
+          <span class="pill" id="dtBanner">Ready for Stake</span>
+        </div>
+        <div class="arena-dt">
+          <div class="card-slot">
+            <div class="flip-card" id="dragonCard">
+              <div class="face back">?</div>
+              <div class="face front" id="dragonFront"><span>A♠</span></div>
+            </div>
+            <strong>DRAGON</strong>
+          </div>
+          <div class="vs-badge">VS</div>
+          <div class="card-slot">
+            <div class="flip-card" id="tigerCard">
+              <div class="face back">?</div>
+              <div class="face front red" id="tigerFront"><span>K♥</span></div>
+            </div>
+            <strong>TIGER</strong>
+          </div>
+        </div>
         <div class="row">
-          <button class="primary" onclick="playRound('Dragon Tiger', 'DRAGON')">Bet DRAGON</button>
-          <button class="primary" onclick="playRound('Dragon Tiger', 'TIGER')">Bet TIGER</button>
+          <button class="gold" onclick="playDragonTiger('DRAGON')">Bet DRAGON</button>
+          <button class="primary" onclick="playDragonTiger('TIGER')">Bet TIGER</button>
         </div>
       </div>
 
+      <!-- AVIATOR -->
       <div id="panel-av" class="card hidden">
-        <h3>Aviator (30s Shared Clock)</h3>
-        <div class="pill" id="avMult" style="font-size:24px;margin-bottom:10px;">1.00x</div>
-        <div class="row"><button class="primary" onclick="playRound('Aviator', 'Stake & Fly')">Place Stake</button></div>
+        <div class="row" style="justify-content:space-between;">
+          <h3 style="margin:0;">Aviator Flight Deck (30s Sync)</h3>
+          <span class="pill" id="avStatus">Waiting...</span>
+        </div>
+        <div class="aviator-stage">
+          <canvas id="avCanvas" width="980" height="250"></canvas>
+          <div class="aviator-hud">
+            <div>
+              <div id="avMult" class="mult-big">1.00x</div>
+              <div id="avSub" class="pill">Shared Flight Curve</div>
+            </div>
+            <div class="pill" id="avStakeBadge">No Active Stake</div>
+          </div>
+        </div>
+        <div class="row">
+          <button class="primary" onclick="placeAviatorStake()">Lock Stake & Launch</button>
+        </div>
       </div>
 
+      <!-- 8 BALL POOL -->
       <div id="panel-pool" class="card hidden">
-        <h3>8 Ball Pool vs Bot</h3>
-        <div class="row"><button class="primary" onclick="playRound('8 Ball Pool', 'Bot Match')">Play Match</button></div>
+        <div class="row" style="justify-content:space-between;">
+          <h3 style="margin:0;">8 Ball Pool vs Bot ("Player_9482")</h3>
+          <span class="pill" id="poolStatus">Select Tier & Start Match</span>
+        </div>
+        <canvas id="poolCanvas" class="pool-canvas" width="980" height="440"></canvas>
+        <div class="row" style="margin-top:12px;">
+          <button class="primary" onclick="startPoolMatch()">Start Match</button>
+          <button class="gold" onclick="animatePoolShot()">Break / Shoot Cue</button>
+        </div>
       </div>
 
       <div class="card">
-        <h3>Activity Log</h3>
+        <h3 style="margin-top:0;">Live Match Log</h3>
         <div id="log" class="log"></div>
       </div>
     </div>
 
-    <!-- ADMIN PANEL -->
+    <!-- ADMIN -->
     <div id="viewAdmin" class="card hidden">
-      <h3>Admin Panel</h3>
+      <h3 style="margin-top:0;">Admin Panel (Demo Controls)</h3>
       <div id="adminLock" class="row">
         <input id="adminPin" type="password" placeholder="Admin PIN (demo: 1234)" />
         <button class="primary" onclick="unlockAdmin()">Unlock</button>
@@ -119,13 +268,15 @@
       <div id="adminBody" class="hidden">
         <div class="row">
           <input id="targetPhone" placeholder="User Phone" />
-          <input id="targetCoins" type="number" placeholder="New Coin Balance" />
-          <button onclick="adminUpdateUser(false)">Set Balance</button>
-          <button onclick="adminUpdateUser(true)">Reset Cycles</button>
+          <input id="targetCoins" type="number" placeholder="Coin Amount" />
+          <button onclick="adminSetBalance()">Set Balance</button>
+          <button onclick="adminAddBalance()">+ Add Coins</button>
+          <button onclick="adminResetCycles()">Reset Cycles</button>
+          <button onclick="adminToggleBlock()">Block / Unblock</button>
         </div>
         <div style="overflow:auto;">
           <table>
-            <thead><tr><th>Phone</th><th>Coins</th><th>Tier Cycles (100/500/1000/3000)</th><th>Status</th></tr></thead>
+            <thead><tr><th>Phone</th><th>Coins</th><th>Cycles (100/500/1000/3000)</th><th>Status</th></tr></thead>
             <tbody id="usersTable"></tbody>
           </table>
         </div>
@@ -133,95 +284,93 @@
     </div>
   </div>
 
+  <div id="toast" class="toast"></div>
+
   <script>
     const CYCLE = [0, 1, 0, 0, 1, 0, 1, 0, 0, 1];
-    const DB_KEY = 'arcade_users_db_v1';
-    const SES_KEY = 'arcade_session_phone_v1';
+    const DB_KEY = 'arcade_pro_users_v1';
+    const SES_KEY = 'arcade_pro_session_v1';
 
     let authMode = 'login';
     let selectedGame = 'dt';
     let selectedTier = 100;
     let adminUnlocked = false;
+    let busyAnim = false;
+    let avLockedRound = -1;
 
     const loadDB = () => JSON.parse(localStorage.getItem(DB_KEY) || '{}');
     const saveDB = (db) => localStorage.setItem(DB_KEY, JSON.stringify(db));
-
-    function normalizePhone(raw) {
-      return (raw || '').replace(/[^\d+]/g, '').trim();
-    }
+    const normPhone = (p) => (p || '').replace(/[^\d+]/g, '').trim();
 
     async function hashPass(password) {
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
+    function showToast(msg, type = '') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `toast show ${type}`;
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.className = 'toast', 2400);
+    }
+
+    function logMsg(msg, cls = '') {
+      const el = document.getElementById('log');
+      el.innerHTML = `<div class="${cls}">[${new Date().toLocaleTimeString()}] ${msg}</div>` + el.innerHTML;
+    }
+
     function setAuthMode(mode) {
       authMode = mode;
       document.getElementById('modeLogin').classList.toggle('active', mode === 'login');
       document.getElementById('modeSignup').classList.toggle('active', mode === 'signup');
-      document.getElementById('authTitle').textContent = mode === 'login'
-        ? 'Login with Phone & Password'
-        : 'Create Account (Phone + Password)';
+      document.getElementById('authTitle').textContent = mode === 'login' ? 'Login with Phone & Password' : 'Create Account';
       document.getElementById('authMsg').textContent = '';
     }
 
     async function submitAuth() {
-      const phone = normalizePhone(document.getElementById('authPhone').value);
+      const phone = normPhone(document.getElementById('authPhone').value);
       const pass = document.getElementById('authPass').value;
       const msg = document.getElementById('authMsg');
-
-      if (!/^\+?\d{10,15}$/.test(phone)) return (msg.textContent = 'Valid phone number enter karein (10-15 digits).');
-      if (pass.length < 6) return (msg.textContent = 'Password kam se kam 6 characters ka hona chahiye.');
+      if (!/^\+?\d{10,15}$/.test(phone)) return (msg.textContent = 'Valid phone number enter karein.');
+      if (pass.length < 6) return (msg.textContent = 'Password kam se kam 6 chars ka ho.');
 
       const db = loadDB();
       const passHash = await hashPass(pass);
-
       if (authMode === 'signup') {
-        if (db[phone]) return (msg.textContent = 'Is phone number par account pehle se mojood hai.');
-        db[phone] = {
-          phone,
-          passHash,
-          balance: 2000,
-          blocked: false,
-          indices: { 100: 0, 500: 0, 1000: 0, 3000: 0 }
-        };
+        if (db[phone]) return (msg.textContent = 'Number already registered.');
+        db[phone] = { phone, passHash, balance: 2000, blocked: false, indices: { 100:0, 500:0, 1000:0, 3000:0 } };
         saveDB(db);
         localStorage.setItem(SES_KEY, phone);
-        msg.textContent = '';
         renderApp();
+        showToast('Account created! +2000 virtual coins', 'win');
       } else {
-        const user = db[phone];
-        if (!user || user.passHash !== passHash) return (msg.textContent = 'Phone number ya password ghalat hai.');
-        if (user.blocked) return (msg.textContent = 'Yeh account admin ne block kiya hua hai.');
+        const u = db[phone];
+        if (!u || u.passHash !== passHash) return (msg.textContent = 'Phone ya password ghalat hai.');
+        if (u.blocked) return (msg.textContent = 'Account blocked by admin.');
         localStorage.setItem(SES_KEY, phone);
-        msg.textContent = '';
         renderApp();
+        showToast('Welcome back!');
       }
     }
 
-    function logoutUser() {
-      localStorage.removeItem(SES_KEY);
-      renderApp();
-    }
-
-    function getCurrentUser() {
-      const phone = localStorage.getItem(SES_KEY);
-      if (!phone) return null;
-      const db = loadDB();
-      return db[phone] || null;
-    }
+    function logoutUser() { localStorage.removeItem(SES_KEY); renderApp(); }
+    const currentUser = () => {
+      const p = localStorage.getItem(SES_KEY);
+      return p ? (loadDB()[p] || null) : null;
+    };
 
     function switchTab(tab) {
-      const user = getCurrentUser();
-      document.getElementById('viewAuth').classList.toggle('hidden', !!user || tab === 'admin');
-      document.getElementById('viewGame').classList.toggle('hidden', !user || tab !== 'game');
+      const u = currentUser();
+      document.getElementById('viewAuth').classList.toggle('hidden', !!u || tab === 'admin');
+      document.getElementById('viewGame').classList.toggle('hidden', !u || tab !== 'game');
       document.getElementById('viewAdmin').classList.toggle('hidden', tab !== 'admin');
       if (tab === 'admin') renderUsersTable();
     }
 
     function selectGame(g) {
       selectedGame = g;
-      ['dt', 'av', 'pool'].forEach(id => {
+      ['dt','av','pool'].forEach(id => {
         document.getElementById('g-' + id).classList.toggle('active', id === g);
         document.getElementById('panel-' + id).classList.toggle('hidden', id !== g);
       });
@@ -233,83 +382,263 @@
       renderApp();
     }
 
-    function logMsg(text, cls = '') {
-      const el = document.getElementById('log');
-      el.innerHTML = `<div class="${cls}">[${new Date().toLocaleTimeString()}] ${text}</div>` + el.innerHTML;
-    }
-
-    function playRound(gameName, label) {
-      const user = getCurrentUser();
-      if (!user) return;
+    function settleTierStake(gameLabel) {
+      const u = currentUser();
+      if (!u) return null;
       const db = loadDB();
-      const u = db[user.phone];
-      if (u.blocked) return logMsg('Account blocked by admin.', 'bad');
-      if (u.balance < selectedTier) return logMsg(`Balance kam hai (${selectedTier} coins chahiye).`, 'bad');
-
-      u.balance -= selectedTier;
-      const step = u.indices[selectedTier] || 0;
-      const win = CYCLE[step % CYCLE.length] === 1;
-      u.indices[selectedTier] = (step + 1) % CYCLE.length;
-
-      if (win) {
-        u.balance += selectedTier * 2;
-        logMsg(`${gameName} (${label}) — Tier ${selectedTier}: WIN (+${selectedTier * 2})`, 'ok');
+      const rec = db[u.phone];
+      if (rec.blocked) { showToast('Blocked by admin', 'loss'); return null; }
+      if (rec.balance < selectedTier) { showToast('Insufficient coins', 'loss'); return null; }
+      rec.balance -= selectedTier;
+      const step = rec.indices[selectedTier] || 0;
+      const isWin = CYCLE[step % CYCLE.length] === 1;
+      rec.indices[selectedTier] = (step + 1) % CYCLE.length;
+      if (isWin) {
+        rec.balance += selectedTier * 2;
+        logMsg(`${gameLabel} — Tier ${selectedTier}: WIN (+${selectedTier * 2})`, 'ok');
+        showToast(`WIN! +${selectedTier * 2} coins`, 'win');
       } else {
-        logMsg(`${gameName} (${label}) — Tier ${selectedTier}: LOSS (-${selectedTier})`, 'bad');
+        logMsg(`${gameLabel} — Tier ${selectedTier}: LOSS (-${selectedTier})`, 'bad');
+        showToast(`LOSS -${selectedTier} coins`, 'loss');
       }
       saveDB(db);
       renderApp();
+      return isWin;
     }
 
+    // DRAGON TIGER 3D FLIP
+    const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+    function randomCard(isRed) {
+      const r = RANKS[Math.floor(Math.random() * RANKS.length)];
+      const s = isRed ? (Math.random() > 0.5 ? '♥' : '♦') : (Math.random() > 0.5 ? '♠' : '♣');
+      return { text: r + s, isRed };
+    }
+    function playDragonTiger(pick) {
+      if (busyAnim) return;
+      const dEl = document.getElementById('dragonCard');
+      const tEl = document.getElementById('tigerCard');
+      dEl.classList.remove('flipped'); tEl.classList.remove('flipped');
+      busyAnim = true;
+
+      setTimeout(() => {
+        const win = settleTierStake(`Dragon Tiger (${pick})`);
+        if (win === null) { busyAnim = false; return; }
+        const dCard = randomCard(false);
+        const tCard = randomCard(true);
+        const df = document.getElementById('dragonFront');
+        const tf = document.getElementById('tigerFront');
+        df.textContent = dCard.text; tf.textContent = tCard.text;
+        dEl.classList.add('flipped');
+        setTimeout(() => tEl.classList.add('flipped'), 140);
+        document.getElementById('dtBanner').textContent = win ? `${pick} Won` : `Opposite Won`;
+        busyAnim = false;
+      }, 220);
+    }
+
+    // AVIATOR ANIMATED CURVE
+    const avCtx = document.getElementById('avCanvas').getContext('2d');
+    let avCrashedFlash = 0;
+
+    function drawAviatorFrame(progress, crashed) {
+      const w = 980, h = 250;
+      avCtx.clearRect(0, 0, w, h);
+      // subtle grid
+      avCtx.strokeStyle = 'rgba(255,255,255,0.06)';
+      for (let x = 0; x < w; x += 65) { avCtx.beginPath(); avCtx.moveTo(x,0); avCtx.lineTo(x,h); avCtx.stroke(); }
+      for (let y = 0; y < h; y += 50) { avCtx.beginPath(); avCtx.moveTo(0,y); avCtx.lineTo(w,y); avCtx.stroke(); }
+
+      const px = 60 + progress * (w - 150);
+      const py = h - 38 - Math.pow(progress, 1.35) * (h - 95);
+
+      // curve fill
+      avCtx.beginPath();
+      avCtx.moveTo(60, h - 20);
+      for (let i = 0; i <= 40; i++) {
+        const t = (i / 40) * progress;
+        const x = 60 + t * (w - 150);
+        const y = h - 38 - Math.pow(t, 1.35) * (h - 95);
+        avCtx.lineTo(x, y);
+      }
+      avCtx.lineTo(px, h - 20);
+      avCtx.closePath();
+      avCtx.fillStyle = crashed ? 'rgba(239,68,68,0.18)' : 'rgba(56,189,248,0.18)';
+      avCtx.fill();
+
+      // curve stroke
+      avCtx.beginPath();
+      avCtx.moveTo(60, h - 38);
+      for (let i = 0; i <= 40; i++) {
+        const t = (i / 40) * progress;
+        avCtx.lineTo(60 + t * (w - 150), h - 38 - Math.pow(t, 1.35) * (h - 95));
+      }
+      avCtx.strokeStyle = crashed ? '#ef4444' : '#38bdf8';
+      avCtx.lineWidth = 4;
+      avCtx.stroke();
+
+      // plane marker
+      avCtx.fillStyle = crashed ? '#ef4444' : '#fbbf24';
+      avCtx.beginPath(); avCtx.arc(px, py, crashed ? 15 : 9, 0, Math.PI * 2); avCtx.fill();
+    }
+
+    function placeAviatorStake() {
+      const roundId = Math.floor(Date.now() / 30000);
+      if (avLockedRound === roundId) return showToast('Stake already locked this round', 'loss');
+      avLockedRound = roundId;
+      document.getElementById('avStakeBadge').textContent = `Stake ${selectedTier} Locked`;
+      const win = settleTierStake('Aviator');
+      if (win === false) {
+        avCrashedFlash = 18;
+        document.getElementById('avMult').classList.add('crashed');
+        document.getElementById('avStatus').textContent = 'Crashed!';
+        setTimeout(() => document.getElementById('avMult').classList.remove('crashed'), 900);
+      } else if (win === true) {
+        document.getElementById('avStatus').textContent = 'Auto-Cashed 2.00x';
+      }
+    }
+
+    // 8 BALL POOL ANIMATION
+    const pCtx = document.getElementById('poolCanvas').getContext('2d');
+    let poolMatchActive = false;
+    let cueBall = { x: 220, y: 220, vx: 0, vy: 0 };
+    let rackBalls = [
+      { x: 690, y: 220, c: '#0f172a', vx: 0, vy: 0 },
+      { x: 718, y: 202, c: '#facc15', vx: 0, vy: 0 },
+      { x: 718, y: 238, c: '#ef4444', vx: 0, vy: 0 },
+      { x: 746, y: 184, c: '#38bdf8', vx: 0, vy: 0 },
+      { x: 746, y: 220, c: '#f97316', vx: 0, vy: 0 },
+      { x: 746, y: 256, c: '#a855f7', vx: 0, vy: 0 }
+    ];
+    let poolAnimId = null;
+
+    function resetPoolRack() {
+      cueBall = { x: 220, y: 220, vx: 0, vy: 0 };
+      rackBalls.forEach((b, i) => {
+        const cols = [0,1,1,2,2,2];
+        const rows = [0,-1,1,-2,0,2];
+        b.x = 690 + cols[i] * 28;
+        b.y = 220 + rows[i] * 18;
+        b.vx = 0; b.vy = 0;
+      });
+    }
+
+    function drawPoolScene(aimDeflect = false) {
+      const w = 980, h = 440;
+      pCtx.clearRect(0, 0, w, h);
+      pCtx.fillStyle = '#0b4630'; pCtx.fillRect(0, 0, w, h);
+      // pockets
+      [[28,28],[w/2,22],[w-28,28],[28,h-28],[w/2,h-22],[w-28,h-28]].forEach(([px,py]) => {
+        pCtx.fillStyle = '#071710'; pCtx.beginPath(); pCtx.arc(px,py,22,0,Math.PI*2); pCtx.fill();
+      });
+      // aim line
+      if (aimDeflect) {
+        pCtx.setLineDash([7,6]);
+        pCtx.strokeStyle = 'rgba(252,165,165,0.85)';
+        pCtx.beginPath(); pCtx.moveTo(cueBall.x, cueBall.y); pCtx.lineTo(560, 82); pCtx.stroke();
+        pCtx.setLineDash([]);
+      }
+      // balls
+      rackBalls.forEach(b => {
+        pCtx.fillStyle = b.c; pCtx.beginPath(); pCtx.arc(b.x,b.y,13,0,Math.PI*2); pCtx.fill();
+        pCtx.strokeStyle = 'rgba(255,255,255,0.35)'; pCtx.stroke();
+      });
+      pCtx.fillStyle = '#ffffff'; pCtx.beginPath(); pCtx.arc(cueBall.x,cueBall.y,13,0,Math.PI*2); pCtx.fill();
+    }
+    drawPoolScene(false);
+
+    function startPoolMatch() {
+      const u = currentUser();
+      if (!u || u.balance < selectedTier) return showToast('Insufficient coins', 'loss');
+      resetPoolRack();
+      poolMatchActive = true;
+      document.getElementById('poolStatus').textContent = `Active vs Player_9482 (${selectedTier} coins)`;
+      drawPoolScene(true);
+      showToast('Pool match started');
+    }
+
+    function animatePoolShot() {
+      if (!poolMatchActive || busyAnim) return showToast('Start match first', 'loss');
+      busyAnim = true;
+      const win = settleTierStake('8 Ball Pool vs Bot');
+      cueBall.vx = 18;
+      cueBall.vy = win ? 0.8 : -4.2;
+
+      const step = () => {
+        cueBall.x += cueBall.vx; cueBall.y += cueBall.vy;
+        cueBall.vx *= 0.96; cueBall.vy *= 0.96;
+        if (cueBall.x > 665 && Math.abs(cueBall.vx) > 2) {
+          rackBalls.forEach((b, idx) => {
+            b.vx = (win ? 11 : 4) + (idx % 3) * 2;
+            b.vy = (idx - 2.5) * (win ? 3.2 : 1.1);
+          });
+          cueBall.vx *= -0.35;
+        }
+        rackBalls.forEach(b => { b.x += b.vx; b.y += b.vy; b.vx *= 0.95; b.vy *= 0.95; });
+        drawPoolScene(false);
+        if (Math.abs(cueBall.vx) > 0.35 || Math.abs(cueBall.vy) > 0.35) {
+          poolAnimId = requestAnimationFrame(step);
+        } else {
+          poolMatchActive = false;
+          busyAnim = false;
+          document.getElementById('poolStatus').textContent = win ? 'You Won (Cycle)' : 'Cue Missed / Bot Cleared';
+        }
+      };
+      step();
+    }
+
+    // ADMIN
     function unlockAdmin() {
       adminUnlocked = document.getElementById('adminPin').value === '1234';
       document.getElementById('adminBody').classList.toggle('hidden', !adminUnlocked);
-      if (!adminUnlocked) alert('Demo PIN 1234 hai.');
+      if (!adminUnlocked) showToast('Demo PIN: 1234', 'loss');
       renderUsersTable();
     }
-
-    function adminUpdateUser(resetOnly) {
-      const phone = normalizePhone(document.getElementById('targetPhone').value);
+    function adminSetBalance() {
+      const p = normPhone(document.getElementById('targetPhone').value);
+      const val = Number(document.getElementById('targetCoins').value);
       const db = loadDB();
-      if (!db[phone]) return alert('User nahi mila.');
-      if (resetOnly) {
-        db[phone].indices = { 100: 0, 500: 0, 1000: 0, 3000: 0 };
-      } else {
-        const coins = Number(document.getElementById('targetCoins').value);
-        if (Number.isFinite(coins) && coins >= 0) db[phone].balance = coins;
-      }
-      saveDB(db);
-      renderUsersTable();
-      renderApp();
+      if (!db[p] || !Number.isFinite(val) || val < 0) return showToast('Invalid user/coins', 'loss');
+      db[p].balance = val; saveDB(db); renderUsersTable(); renderApp(); showToast('Balance updated');
+    }
+    function adminAddBalance() {
+      const p = normPhone(document.getElementById('targetPhone').value);
+      const val = Number(document.getElementById('targetCoins').value);
+      const db = loadDB();
+      if (!db[p] || !Number.isFinite(val)) return showToast('Invalid user/coins', 'loss');
+      db[p].balance = Math.max(0, db[p].balance + val); saveDB(db); renderUsersTable(); renderApp(); showToast('Coins added');
+    }
+    function adminResetCycles() {
+      const p = normPhone(document.getElementById('targetPhone').value);
+      const db = loadDB();
+      if (!db[p]) return showToast('User not found', 'loss');
+      db[p].indices = { 100:0, 500:0, 1000:0, 3000:0 }; saveDB(db); renderUsersTable(); renderApp(); showToast('Cycles reset');
+    }
+    function adminToggleBlock() {
+      const p = normPhone(document.getElementById('targetPhone').value);
+      const db = loadDB();
+      if (!db[p]) return showToast('User not found', 'loss');
+      db[p].blocked = !db[p].blocked; saveDB(db); renderUsersTable(); renderApp(); showToast('Status toggled');
     }
 
     function renderUsersTable() {
       if (!adminUnlocked) return;
       const db = loadDB();
-      const rows = Object.values(db).map(u => {
-        const idx = u.indices || { 100:0, 500:0, 1000:0, 3000:0 };
-        return `<tr>
-          <td>${u.phone}</td>
-          <td>${u.balance}</td>
-          <td>${idx[100]}/${idx[500]}/${idx[1000]}/${idx[3000]}</td>
-          <td>${u.blocked ? 'Blocked' : 'Active'}</td>
-        </tr>`;
-      }).join('');
-      document.getElementById('usersTable').innerHTML = rows || '<tr><td colspan="4">No users yet</td></tr>';
+      document.getElementById('usersTable').innerHTML = Object.values(db).map(u => {
+        const i = u.indices || {100:0,500:0,1000:0,3000:0};
+        return `<tr><td>${u.phone}</td><td>${u.balance}</td><td>${i[100]}/${i[500]}/${i[1000]}/${i[3000]}</td><td class="${u.blocked?'bad':'ok'}">${u.blocked?'Blocked':'Active'}</td></tr>`;
+      }).join('') || '<tr><td colspan="4">No users</td></tr>';
     }
 
     function renderApp() {
-      const user = getCurrentUser();
-      document.getElementById('userBadge').classList.toggle('hidden', !user);
-      document.getElementById('balBadge').classList.toggle('hidden', !user);
-      document.getElementById('tabGame').classList.toggle('hidden', !user);
-      document.getElementById('logoutBtn').classList.toggle('hidden', !user);
-
-      if (user) {
-        document.getElementById('userBadge').textContent = `User: ${user.phone}`;
-        document.getElementById('balBadge').textContent = `Coins: ${user.balance}`;
-        const step = (user.indices && user.indices[selectedTier]) || 0;
-        document.getElementById('cycleInfo').textContent = `Tier ${selectedTier} Step: ${step + 1} / 10`;
+      const u = currentUser();
+      document.getElementById('userBadge').classList.toggle('hidden', !u);
+      document.getElementById('balBadge').classList.toggle('hidden', !u);
+      document.getElementById('tabGame').classList.toggle('hidden', !u);
+      document.getElementById('logoutBtn').classList.toggle('hidden', !u);
+      if (u) {
+        document.getElementById('userBadge').textContent = u.phone;
+        document.getElementById('balBadge').textContent = `${u.balance} Coins`;
+        const step = (u.indices && u.indices[selectedTier]) || 0;
+        document.getElementById('cycleInfo').textContent = `Cycle Step: ${step + 1} / 10`;
         switchTab('game');
       } else {
         switchTab('auth');
@@ -317,10 +646,19 @@
     }
 
     setInterval(() => {
-      const sec = Math.floor(Date.now() / 1000) % 30;
+      const nowSec = Math.floor(Date.now() / 1000);
+      const sec = nowSec % 30;
+      const roundId = Math.floor(nowSec / 30);
       document.getElementById('clockView').textContent = String(sec).padStart(2, '0') + 's';
-      document.getElementById('avMult').textContent = (1 + (sec / 30) * 2.4).toFixed(2) + 'x';
-    }, 250);
+      const progress = Math.min(1, sec / 26);
+      const mult = (1 + progress * 2.4).toFixed(2) + 'x';
+      const multEl = document.getElementById('avMult');
+      multEl.textContent = mult;
+      const crashed = sec >= 26 || avCrashedFlash > 0;
+      if (avCrashedFlash > 0) avCrashedFlash--;
+      drawAviatorFrame(progress, crashed);
+      if (avLockedRound !== roundId) document.getElementById('avStakeBadge').textContent = 'No Active Stake';
+    }, 100);
 
     renderApp();
   </script>
