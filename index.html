@@ -43,7 +43,7 @@
     .h-pill.high { background:rgba(236,72,153,.25); color:#f9a8d4; }
     .av-screen { position:relative; width:100%; height:245px; border-radius:16px; overflow:hidden; background:#070410; border:1.5px solid rgba(225,29,72,.7); }
     .av-screen canvas { width:100%; height:100%; display:block; }
-    .av-center { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:92%; text-align:center; font-size:clamp(26px,8vw,52px); font-weight:900; line-height:1.05; text-shadow:0 0 22px rgba(225,29,72,.88); pointer-events:none; }
+    .av-center { position:absolute; top:50%; left:50%; transform:translate3d(-50%,-50%,0); width:92%; text-align:center; font-size:clamp(26px,8vw,52px); font-weight:900; line-height:1.05; text-shadow:0 0 22px rgba(225,29,72,.88); pointer-events:none; will-change:contents; }
     .av-center.crash { color:#ff3b5c; }
     .av-top { position:absolute; top:9px; left:10px; right:10px; display:flex; justify-content:space-between; gap:6px; pointer-events:none; }
     .av-bot { position:absolute; bottom:9px; right:10px; background:rgba(9,5,20,.88); border:1px solid rgba(255,255,255,.2); border-radius:999px; padding:4px 10px; font-size:11px; font-weight:800; }
@@ -435,11 +435,11 @@
       setTimeout(()=>chip.remove(),550);
     }
 
-    let avRoundId=-1,avCrashMult=2.45,avStake=0,avCashed=false,avCurrentMult=1,propAngle=0,trail=[],avFeed=[];
+    let avRoundId=-1,avCrashMult=2.45,avStake=0,avCashed=false,avCurrentMult=1,propAngle=0,avFeed=[];
     let dtRoundId=-1,dtBet=null,dtRevealed=-1,lastTickSec=-1,lastAvTickSec=-1,lastFeedMutateSec=-1,lastBotAddSec=-1;
     let dtPools={DRAGON:0,TIGER:0,TIE:0},dtCounts={DRAGON:0,TIGER:0,TIE:0},dtFeed=[];
     let dtRoad=['TIE','T','T','D','T','D','D','T','D','T','D','T','D','D'];
-    let lastFeedSig='',lastDtSig='',lastUiTick=0;
+    let lastFeedSig='',lastDtSig='',lastUiTick=0,lastMultText='',lastPhaseText='',lastPlayersText='',lastCrashState=null;
 
     const normPhone=(p)=>(p||'').replace(/\D/g,'').trim();
     const isValidPhone11=(p)=>/^03\d{9}$/.test(p);
@@ -655,7 +655,7 @@
       currentUser=null;admOpen=false;pendingSyncs=0;document.getElementById('admBody').classList.add('hidden');syncUI();
     };
 
-    window.goTab=function(t){if(!me()&&t!=='admin')return;['Lobby','Av','Dt','Admin'].forEach(n=>{document.getElementById('tab'+n).classList.toggle('hidden',n.toLowerCase()!==t);const nav=document.getElementById('nav'+n);if(nav)nav.classList.toggle('active',n.toLowerCase()===t);});lastFeedSig='';lastDtSig='';if(t==='admin'&&admOpen){attachAdminListeners();admRender();}};
+    window.goTab=function(t){if(!me()&&t!=='admin')return;['Lobby','Av','Dt','Admin'].forEach(n=>{document.getElementById('tab'+n).classList.toggle('hidden',n.toLowerCase()!==t);const nav=document.getElementById('nav'+n);if(nav)nav.classList.toggle('active',n.toLowerCase()===t);});lastFeedSig='';lastDtSig='';lastMultText='';lastPhaseText='';lastPlayersText='';lastCrashState=null;if(t==='av')resizeAvCanvas();if(t==='admin'&&admOpen){attachAdminListeners();admRender();}};
     window.pickTier=function(t){tier=t;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',Number(c.dataset.tier)===t));document.getElementById('avStakeVal').textContent=`Rs ${t}`;playSfx('tick');};
 
     const BOT_NAMES=['Ali_10','Zain_44','Bilal_21','Sana_88','Usman_19','Noor_73','Hamza_09','Tariq_62'];
@@ -677,8 +677,121 @@
       document.getElementById('feedTotal').textContent='Rs '+total;
       box.innerHTML=list.length?list.map(p=>`<div class="feed-row ${p.me?'me':''} ${p.cashedAt?'cashed':''}"><span>${p.name}</span><strong style="color:var(--gold);">Rs ${p.coins}</strong><span>${p.cashedAt||'BET'}</span></div>`).join(''):'<div class="feed-empty">Waiting for bets...</div>';
     }
-    const avCtx=document.getElementById('avCanvas').getContext('2d');
-    function drawAviator(phase,elapsed,multVal,crashed){const w=900,h=295;avCtx.clearRect(0,0,w,h);if(phase!=='flight'){trail=[];document.getElementById('avMult').textContent=phase==='countdown'?'...':'WAIT';document.getElementById('avPhase').textContent=phase==='countdown'?'Countdown':'Betting Open';document.getElementById('avPlayersPill').textContent=`👥 ${avFeed.length+(avStake?1:0)} • Open`;return;}const prog=Math.min(1,elapsed/16),px=60+prog*(w-145),py=h-28-Math.pow(prog,1.35)*(h-108);trail.push({x:px,y:py});if(trail.length>60)trail.shift();if(trail.length>1){const grad=avCtx.createLinearGradient(0,0,0,h);grad.addColorStop(0,crashed?'rgba(255,59,92,.45)':'rgba(225,29,72,.52)');grad.addColorStop(1,'rgba(7,4,16,.02)');avCtx.beginPath();avCtx.moveTo(trail[0].x,h);for(const pt of trail)avCtx.lineTo(pt.x,pt.y);avCtx.lineTo(trail[trail.length-1].x,h);avCtx.closePath();avCtx.fillStyle=grad;avCtx.fill();avCtx.beginPath();avCtx.moveTo(trail[0].x,trail[0].y);for(const pt of trail)avCtx.lineTo(pt.x,pt.y);avCtx.strokeStyle=crashed?'#ff3b5c':'#f43f5e';avCtx.lineWidth=4;avCtx.stroke();}if(!crashed){propAngle+=.85;avCtx.save();avCtx.translate(px,py);avCtx.rotate(-.28);avCtx.fillStyle='#e11d48';avCtx.beginPath();avCtx.ellipse(0,0,34,12,0,0,Math.PI*2);avCtx.fill();avCtx.strokeStyle='#fff';avCtx.lineWidth=3;avCtx.beginPath();avCtx.moveTo(35,-Math.sin(propAngle)*18);avCtx.lineTo(35,Math.sin(propAngle)*18);avCtx.stroke();avCtx.restore();}else{avCtx.fillStyle='#ff3b5c';avCtx.beginPath();avCtx.arc(px,py,22,0,Math.PI*2);avCtx.fill();}const el=document.getElementById('avMult');el.textContent=crashed?`CRASH ${multVal.toFixed(2)}x`:`${multVal.toFixed(2)}x`;el.classList.toggle('crash',crashed);document.getElementById('avPhase').textContent=crashed?'Flew Away':'In Flight';document.getElementById('avPlayersPill').textContent=crashed?'Round Ended':`👥 ${avFeed.length+(avStake?1:0)} • Live`;}
+
+    const avCanvas=document.getElementById('avCanvas');
+    const avCtx=avCanvas.getContext('2d');
+    const avMultEl=document.getElementById('avMult');
+    const avPhaseEl=document.getElementById('avPhase');
+    const avPlayersEl=document.getElementById('avPlayersPill');
+    let avW=900,avH=245,avDpr=1,lastRafMs=0;
+
+    function resizeAvCanvas(){
+      const rect=avCanvas.getBoundingClientRect();
+      if(!rect.width||!rect.height)return;
+      avDpr=Math.min(window.devicePixelRatio||1,2);
+      avW=rect.width;avH=rect.height;
+      avCanvas.width=Math.round(avW*avDpr);
+      avCanvas.height=Math.round(avH*avDpr);
+      avCtx.setTransform(avDpr,0,0,avDpr,0,0);
+    }
+    window.addEventListener('resize',resizeAvCanvas,{passive:true});
+
+    function drawAviator(phase,elapsed,multVal,crashed,dtSec){
+      avCtx.clearRect(0,0,avW,avH);
+
+      if(phase!=='flight'){
+        const nextMult=phase==='countdown'?'...':'WAIT';
+        if(lastMultText!==nextMult){lastMultText=nextMult;avMultEl.textContent=nextMult;}
+        if(lastCrashState!==false){lastCrashState=false;avMultEl.classList.remove('crash');}
+        const nextPhase=phase==='countdown'?'Countdown':'Betting Open';
+        if(lastPhaseText!==nextPhase){lastPhaseText=nextPhase;avPhaseEl.textContent=nextPhase;}
+        const nextPlayers=`👥 ${avFeed.length+(avStake?1:0)} • Open`;
+        if(lastPlayersText!==nextPlayers){lastPlayersText=nextPlayers;avPlayersEl.textContent=nextPlayers;}
+        return;
+      }
+
+      // Smooth time-based climb (no array push/allocations per frame)
+      const prog=Math.min(1,elapsed/11.5);
+      const startX=Math.min(48,avW*0.08);
+      const endX=Math.max(startX+40,avW-68);
+      const baseY=avH-26;
+      const topY=Math.max(54,avH*0.24);
+      const px=startX+prog*(endX-startX);
+      const py=baseY-Math.pow(prog,1.18)*(baseY-topY);
+
+      // Smooth curve + soft fill
+      avCtx.beginPath();
+      avCtx.moveTo(startX,baseY);
+      const steps=28;
+      for(let i=0;i<=steps;i++){
+        const t=(i/steps)*prog;
+        const x=startX+t*(endX-startX);
+        const y=baseY-Math.pow(t,1.18)*(baseY-topY);
+        avCtx.lineTo(x,y);
+      }
+      avCtx.lineTo(px,baseY);
+      avCtx.closePath();
+      avCtx.fillStyle=crashed?'rgba(255,59,92,.26)':'rgba(225,29,72,.28)';
+      avCtx.fill();
+
+      avCtx.beginPath();
+      avCtx.moveTo(startX,baseY);
+      for(let i=0;i<=steps;i++){
+        const t=(i/steps)*prog;
+        const x=startX+t*(endX-startX);
+        const y=baseY-Math.pow(t,1.18)*(baseY-topY);
+        avCtx.lineTo(x,y);
+      }
+      avCtx.strokeStyle=crashed?'#ff3b5c':'#fb7185';
+      avCtx.lineWidth=3.5;
+      avCtx.stroke();
+
+      // Plane / Crash marker
+      if(!crashed){
+        propAngle+=dtSec*38;
+        const tilt=-0.22-prog*0.24;
+        avCtx.save();
+        avCtx.translate(px,py);
+        avCtx.rotate(tilt);
+
+        // Jet/prop silhouette
+        avCtx.fillStyle='#e11d48';
+        avCtx.beginPath();
+        avCtx.ellipse(0,0,26,9,0,0,Math.PI*2);
+        avCtx.fill();
+
+        avCtx.fillStyle='#fda4af';
+        avCtx.beginPath();
+        avCtx.moveTo(-4,0);
+        avCtx.lineTo(-18,-14);
+        avCtx.lineTo(8,-4);
+        avCtx.closePath();
+        avCtx.fill();
+
+        // Spinning nose blade
+        const blade=Math.sin(propAngle)*13;
+        avCtx.strokeStyle='#fff';
+        avCtx.lineWidth=2.5;
+        avCtx.beginPath();
+        avCtx.moveTo(27,-blade);
+        avCtx.lineTo(27,blade);
+        avCtx.stroke();
+        avCtx.restore();
+      }else{
+        avCtx.fillStyle='#ff3b5c';
+        avCtx.beginPath();
+        avCtx.arc(px,py,16,0,Math.PI*2);
+        avCtx.fill();
+      }
+
+      const nextMult=crashed?`CRASH ${multVal.toFixed(2)}x`:`${multVal.toFixed(2)}x`;
+      if(lastMultText!==nextMult){lastMultText=nextMult;avMultEl.textContent=nextMult;}
+      if(lastCrashState!==crashed){lastCrashState=crashed;avMultEl.classList.toggle('crash',crashed);}
+      const nextPhase=crashed?'Flew Away':'In Flight';
+      if(lastPhaseText!==nextPhase){lastPhaseText=nextPhase;avPhaseEl.textContent=nextPhase;}
+      const nextPlayers=crashed?'Round Ended':`👥 ${avFeed.length+(avStake?1:0)} • Live`;
+      if(lastPlayersText!==nextPlayers){lastPlayersText=nextPlayers;avPlayersEl.textContent=nextPlayers;}
+    }
 
     window.avPlaceBet=function(){
       const sec=(Date.now()%30000)/1000;if(sec<4||sec>=14)return openNotice('BET CLOSED!');
@@ -750,11 +863,16 @@
     function syncUI(){const u=me();document.getElementById('viewAuth').classList.toggle('hidden',!!u);document.getElementById('mainShell').classList.toggle('hidden',!u);if(u){document.getElementById('playerName').textContent=u.name||u.phone;document.getElementById('playerId').textContent=u.id;document.getElementById('balVal').textContent=Math.round(u.balance||0).toLocaleString();}}
 
     renderRoad();
+    resizeAvCanvas();
     const savedSes=localStorage.getItem(SES_KEY);
     if(savedSes&&isValidPhone11(savedSes)){attachUserListeners(savedSes);}
 
-    function avRafLoop(){
+    function avRafLoop(rafNow){
       if(!document.hidden&&!document.getElementById('tabAv').classList.contains('hidden')){
+        if(avCanvas.width===0||avCanvas.height===0)resizeAvCanvas();
+        const dtSec=lastRafMs?Math.min(0.05,(rafNow-lastRafMs)/1000):0.016;
+        lastRafMs=rafNow;
+
         const nowMs=Date.now();
         const secInRound=(nowMs%30000)/1000;
         const isCountdown=secInRound<4;
@@ -763,7 +881,9 @@
         const multVal=Number((1+Math.pow(elapsed/16,1.55)*9.5).toFixed(2));
         avCurrentMult=multVal;
         const crashed=(phase==='flight')&&multVal>=avCrashMult;
-        drawAviator(phase,elapsed,crashed?avCrashMult:multVal,crashed);
+        drawAviator(phase,elapsed,crashed?avCrashMult:multVal,crashed,dtSec);
+      }else{
+        lastRafMs=0;
       }
       requestAnimationFrame(avRafLoop);
     }
@@ -788,7 +908,7 @@
         document.getElementById('dtRoundLabel').textContent=`DRAGON TIGER — #${dailyGameNum}/${DAILY_TOTAL_AV}`;
       }
 
-      if(roundId!==avRoundId){avRoundId=roundId;avCrashMult=sampleCrashPoint(roundId);trail=[];avFeed=[];lastFeedSig='';if(avStake>0&&!avCashed){avStake=0;document.getElementById('avStakeBadge').textContent='No Stake';}renderAvHistory(roundId);}
+      if(roundId!==avRoundId){avRoundId=roundId;avCrashMult=sampleCrashPoint(roundId);avFeed=[];lastFeedSig='';if(avStake>0&&!avCashed){avStake=0;document.getElementById('avStakeBadge').textContent='No Stake';}renderAvHistory(roundId);}
       const multVal=Number((1+Math.pow(elapsed/16,1.55)*9.5).toFixed(2));
       avCurrentMult=multVal;
       const crashed=(phase==='flight')&&multVal>=avCrashMult;
