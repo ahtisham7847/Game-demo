@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>LUCKY 101 PRO — Live Betting Hub</title>
+  <title>LUCKY 101 PRO — PKR Betting Hub</title>
   <style>
     :root {
       --gold: #ffd447;
@@ -14,7 +14,7 @@
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; user-select: none; }
     body {
-      margin: 0; min-height: 100vh; color: #fff; overflow-x: hidden; padding-bottom: 78px;
+      margin: 0; min-height: 100vh; color: #fff; overflow-x: hidden; padding-bottom: 80px;
       background:
         radial-gradient(circle at 18% 0%, rgba(255,212,71,0.18), transparent 36%),
         radial-gradient(circle at 85% 12%, rgba(225,29,72,0.22), transparent 40%),
@@ -25,7 +25,7 @@
     .topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
       padding: 8px 14px; position: sticky; top: 0; z-index: 50;
-      background: rgba(15, 7, 32, 0.94); backdrop-filter: blur(10px);
+      background: rgba(15, 7, 32, 0.95); backdrop-filter: blur(10px);
       border-bottom: 1.5px solid rgba(255,212,71,0.35);
     }
     .profile { display: flex; align-items: center; gap: 8px; }
@@ -43,7 +43,7 @@
       background: #090514; padding: 4px 6px 4px 12px;
       border-radius: 999px; border: 1.5px solid var(--gold);
     }
-    .coin-val { font-weight: 900; font-size: 15px; color: var(--gold); min-width: 76px; }
+    .coin-val { font-weight: 900; font-size: 14px; color: var(--gold); min-width: 88px; }
     .buy-btn {
       background: linear-gradient(180deg,#22c55e,#15803d); border: 1px solid #86efac;
       color: #fff; font-weight: 900; font-size: 12px; padding: 5px 12px; border-radius: 999px; cursor: pointer;
@@ -96,32 +96,29 @@
 
     /* HISTORY RIBBON */
     .hist-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
-    .h-pill {
-      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 900; white-space: nowrap;
-      border: 1px solid rgba(255,255,255,0.15);
-    }
+    .h-pill { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 900; white-space: nowrap; border: 1px solid rgba(255,255,255,0.15); }
     .h-pill.low { background: rgba(56,189,248,0.18); color: #7dd3fc; }
     .h-pill.mid { background: rgba(168,85,247,0.22); color: #d8b4fe; }
     .h-pill.high { background: rgba(236,72,153,0.25); color: #f9a8d4; }
 
-    /* AVIATOR */
-    .av-grid { display: grid; grid-template-columns: 1fr 250px; gap: 12px; }
+    /* AVIATOR (SCREENSHOT 1 INSPIRED) */
+    .av-grid { display: grid; grid-template-columns: 1fr 245px; gap: 12px; }
     @media (max-width: 900px) { .av-grid { grid-template-columns: 1fr; } }
     .av-screen {
-      position: relative; height: 310px; border-radius: 18px; overflow: hidden;
-      background: #070410; border: 1.5px solid rgba(225,29,72,0.65);
+      position: relative; height: 315px; border-radius: 18px; overflow: hidden;
+      background: #070410; border: 1.5px solid rgba(225,29,72,0.7);
     }
     .av-screen canvas { width: 100%; height: 100%; display: block; }
     .av-center {
       position: absolute; top: 44%; left: 50%; transform: translate(-50%,-50%);
-      font-size: 56px; font-weight: 900; text-shadow: 0 0 26px rgba(225,29,72,0.85); pointer-events: none;
+      font-size: 56px; font-weight: 900; text-shadow: 0 0 26px rgba(225,29,72,0.88); pointer-events: none;
     }
     .av-center.crash { color: #ff3b5c; }
     .av-top { position: absolute; top: 10px; left: 12px; right: 12px; display: flex; justify-content: space-between; pointer-events: none; }
     .av-bot { position: absolute; bottom: 10px; right: 12px; background: rgba(9,5,20,0.88); border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 800; }
     .feed-box {
       background: #090514; border: 1px solid rgba(255,255,255,0.14); border-radius: 16px;
-      padding: 10px; display: flex; flex-direction: column; gap: 6px; max-height: 310px; overflow: hidden;
+      padding: 10px; display: flex; flex-direction: column; gap: 6px; max-height: 315px; overflow: hidden;
     }
     .feed-row { display: flex; justify-content: space-between; font-size: 12px; background: rgba(255,255,255,0.05); padding: 6px 8px; border-radius: 8px; }
     .feed-row.me { border: 1px solid var(--gold); background: rgba(255,212,71,0.14); }
@@ -129,26 +126,28 @@
 
     .av-ctrl-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
     @media (max-width: 720px) { .av-ctrl-bar { grid-template-columns: 1fr; } }
-    .ctrl-card { background: #160e2c; border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .ctrl-card { background: #121216; border: 1.5px solid rgba(255,255,255,0.14); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
     .auto-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
-    .auto-row input { width: 78px; margin: 0; padding: 5px 8px; border-radius: 8px; background: #090514; border: 1px solid rgba(255,255,255,0.22); color: #fff; text-align: center; }
+    .auto-row input[type="number"] { width: 82px; margin: 0; padding: 5px 8px; border-radius: 8px; background: #090514; border: 1px solid rgba(255,255,255,0.22); color: #fff; text-align: center; }
 
-    /* DRAGON TIGER */
-    .dt-table {
-      border-radius: 20px; padding: 14px;
-      background: radial-gradient(circle at 50% 0%, rgba(255,212,71,0.14), transparent 50%), linear-gradient(180deg,#0f5132,#072c1c);
-      border: 2px solid rgba(255,212,71,0.65);
+    /* DRAGON TIGER (SCREENSHOT 2 INSPIRED) */
+    .dt-temple {
+      border-radius: 20px; padding: 12px;
+      background: linear-gradient(180deg,#78350f,#451a03 24%,#312e81 25%,#1e1b4b 100%);
+      border: 3px solid var(--gold); box-shadow: 0 14px 32px rgba(0,0,0,0.5);
     }
-    .dt-cards { display: flex; justify-content: center; align-items: center; gap: 22px; margin-bottom: 12px; }
-    .card-slot { text-align: center; }
+    .dt-beasts { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 4px 10px 10px; }
+    .beast-box { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 16px; }
+    .beast-box.right { justify-content: flex-end; }
+    .beast-ico { font-size: 38px; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6)); }
     .play-card {
-      width: 68px; height: 96px; border-radius: 10px; background: #fff; color: #0f172a;
+      width: 60px; height: 84px; border-radius: 9px; background: #fff; color: #0f172a;
       border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 24px; box-shadow: 0 10px 22px rgba(0,0,0,0.45); transition: transform 0.35s ease;
+      font-weight: 900; font-size: 22px; box-shadow: 0 8px 18px rgba(0,0,0,0.48); transition: transform 0.35s ease;
     }
     .play-card.red { color: #dc2626; }
     .play-card.flip { transform: rotateY(360deg) scale(1.06); }
-    .road { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; background: rgba(0,0,0,0.35); border-radius: 12px; padding: 6px; margin-bottom: 12px; }
+    .road { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; background: rgba(15,23,42,0.88); border: 1.5px solid var(--gold); border-radius: 12px; padding: 6px; margin-bottom: 10px; }
     .r-dot { width: 24px; height: 24px; border-radius: 50%; font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 1px solid #fff; }
     .r-dot.d { background: #2563eb; }
     .r-dot.t { background: #ea580c; }
@@ -158,12 +157,12 @@
     .z-box {
       border-radius: 16px; padding: 14px; cursor: pointer; position: relative;
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-      border: 2px solid rgba(255,255,255,0.28); transition: transform 0.14s ease, box-shadow 0.14s ease;
+      border: 2.5px solid rgba(255,255,255,0.32); transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
     .z-box:hover { transform: translateY(-2px); }
-    .z-box.d { background: linear-gradient(180deg,#2563eb,#1e3a8a); }
-    .z-box.tie { background: linear-gradient(180deg,#16a34a,#14532d); }
-    .z-box.t { background: linear-gradient(180deg,#ea580c,#7c2d12); }
+    .z-box.d { background: linear-gradient(180deg,#3b82f6,#1d4ed8); }
+    .z-box.tie { background: linear-gradient(180deg,#22c55e,#15803d); }
+    .z-box.t { background: linear-gradient(180deg,#f59e0b,#b45309); }
     .z-box.win { border-color: var(--gold); box-shadow: 0 0 24px var(--gold); }
     .z-chips { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; min-height: 22px; }
     .z-chip { background: #090514; border: 1.5px dashed var(--gold); color: var(--gold); font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 999px; }
@@ -171,7 +170,7 @@
 
     /* CHIPS */
     .chip-tray { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: center; background: #090514; border: 1px solid rgba(255,212,71,0.35); border-radius: 16px; padding: 10px; margin-top: 12px; }
-    .chip { width: 56px; height: 56px; border-radius: 50%; font-weight: 900; font-size: 13px; color: #fff; border: 3px dashed #fff; cursor: pointer; }
+    .chip { width: 58px; height: 58px; border-radius: 50%; font-weight: 900; font-size: 12px; color: #fff; border: 3px dashed #fff; cursor: pointer; }
     .chip.c100 { background: radial-gradient(#38bdf8,#0369a1); }
     .chip.c500 { background: radial-gradient(#a855f7,#6b21a8); }
     .chip.c1000 { background: radial-gradient(#f59e0b,#b45309); }
@@ -183,6 +182,11 @@
     .btn-red { background: linear-gradient(180deg,#fb7185,#be123c); border: 1.5px solid #fecdd3; color: #fff; font-weight: 900; padding: 11px 16px; border-radius: 12px; cursor: pointer; }
     .btn-green:disabled, .btn-gold:disabled { opacity: 0.45; cursor: not-allowed; }
 
+    /* MODALS */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 80; display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .modal-card { width: 100%; max-width: 430px; background: #140b29; border: 2px solid var(--gold); border-radius: 20px; padding: 18px; }
+    .pay-box { background: rgba(255,212,71,0.12); border: 1.5px solid var(--gold); border-radius: 14px; padding: 12px; margin-bottom: 12px; font-size: 13px; }
+
     /* BOTTOM BAR */
     .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; justify-content: space-around; padding: 6px 8px; background: #0c061b; border-top: 2px solid var(--gold); }
     .bot-item { display: flex; flex-direction: column; align-items: center; cursor: pointer; font-size: 10px; font-weight: 800; }
@@ -190,10 +194,8 @@
     .dep-btn { background: linear-gradient(180deg,#fde047,#ea580c); border: 1.5px solid #fff; padding: 8px 16px; border-radius: 12px; font-weight: 900; font-size: 12px; cursor: pointer; color: #1f0d00; }
 
     .auth-card { max-width: 400px; margin: 40px auto; background: #130926; border: 2px solid var(--gold); border-radius: 22px; padding: 20px; }
-    input[type="text"], input[type="tel"], input[type="password"], input[type="number"] {
-      width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.22); background: #090514; color: #fff; margin-bottom: 10px;
-    }
-    .toast { position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%) translateY(10px); background: #090514; border: 2px solid var(--gold); padding: 10px 18px; border-radius: 999px; font-weight: 900; font-size: 13px; opacity: 0; transition: all 0.2s ease; z-index: 90; pointer-events: none; }
+    input, select { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.22); background: #090514; color: #fff; margin-bottom: 10px; }
+    .toast { position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%) translateY(10px); background: #090514; border: 2px solid var(--gold); padding: 10px 18px; border-radius: 999px; font-weight: 900; font-size: 13px; opacity: 0; transition: all 0.2s ease; z-index: 95; pointer-events: none; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { border-bottom: 1px solid rgba(255,255,255,0.14); padding: 7px; text-align: left; }
@@ -207,13 +209,13 @@
       <div><strong id="playerName">Guest</strong><br /><span style="font-size:11px;color:#cbd5e1;">ID: <span id="playerId">—</span></span></div>
     </div>
     <div class="wallet-bar">
-      <span style="color:var(--gold);font-weight:900;">$</span>
-      <span class="coin-val" id="balVal">0.00</span>
-      <button class="buy-btn" onclick="openNotice('Demo mode — Admin Panel se coins add karein.')">BUY COIN</button>
+      <span style="color:var(--gold);font-weight:900;">Rs</span>
+      <span class="coin-val" id="balVal">0</span>
+      <button class="buy-btn" onclick="openModal('deposit')">DEPOSIT</button>
     </div>
     <div style="display:flex;gap:8px;">
       <div class="mini-ico" onclick="toggleSound()"><span id="sndIcon">🔊</span>SFX</div>
-      <div class="mini-ico" onclick="claimDailyBonus()"><span>🎁</span>Bonus</div>
+      <div class="mini-ico" onclick="openModal('withdraw')"><span>💸</span>Withdraw</div>
       <div class="mini-ico" onclick="goTab('admin')"><span>⚙️</span>Admin</div>
       <div class="mini-ico" onclick="logoutUser()"><span>🚪</span>Exit</div>
     </div>
@@ -247,10 +249,13 @@
       <section id="tabLobby">
         <div class="banner-hero">
           <div>
-            <div style="font-size:18px;font-weight:900;">LUCKY 101 VIP LOUNGE</div>
-            <div style="font-size:12px;color:#e2e8f0;">2,880 daily Aviator flights • Live Dragon Tiger shoe • Tier chips 100–3000</div>
+            <div style="font-size:18px;font-weight:900;">LUCKY 101 PKR LOUNGE</div>
+            <div style="font-size:12px;color:#e2e8f0;">Easypaisa Deposit • JazzCash &amp; Easypaisa Withdraw • 2,880 Daily Flights</div>
           </div>
-          <button class="btn-gold" onclick="claimDailyBonus()">Claim +500 Bonus</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-green" onclick="openModal('deposit')">Easypaisa Deposit</button>
+            <button class="btn-gold" onclick="openModal('withdraw')">Withdraw</button>
+          </div>
         </div>
         <div class="cards-grid">
           <div class="g-card av" onclick="goTab('av')">
@@ -258,7 +263,7 @@
             <span class="badge-right" id="lobbyGameNum">GAME #1 / 2880</span>
             <div style="font-size:56px;margin-bottom:8px;">✈️</div>
             <div class="card-title">AVIATOR PRO</div>
-            <div class="card-sub">10s Betting • 20s Flight • Auto Cash Out</div>
+            <div class="card-sub">10s Betting • 20s Flight • Instant Cash Out</div>
           </div>
           <div class="g-card dt" onclick="goTab('dt')">
             <span class="badge-top">SHOE</span>
@@ -282,18 +287,18 @@
 
         <div class="av-grid">
           <div class="av-screen">
-            <canvas id="avCanvas" width="900" height="310"></canvas>
+            <canvas id="avCanvas" width="900" height="315"></canvas>
             <div class="av-top">
               <span class="pill" id="avPhase">Betting Open</span>
               <span class="pill" id="avStakeBadge">No Stake</span>
             </div>
             <div class="av-center" id="avMult">1.00x</div>
-            <div class="av-bot" id="avPlayersPill">👥 0 • 0 Coins</div>
+            <div class="av-bot" id="avPlayersPill">👥 0 • Rs 0</div>
           </div>
 
           <div class="feed-box">
             <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;color:var(--gold);">
-              <span>ROUND STAKES</span><span id="feedTotal">0</span>
+              <span>ROUND STAKES</span><span id="feedTotal">Rs 0</span>
             </div>
             <div id="feedRows"></div>
           </div>
@@ -302,8 +307,8 @@
         <div class="av-ctrl-bar">
           <div class="ctrl-card">
             <div class="auto-row">
-              <span>Selected Stake: <strong id="avStakeVal" style="color:var(--gold);">100</strong></span>
-              <span class="pill" id="avCycle">Cycle 1/10</span>
+              <span>Selected Stake: <strong id="avStakeVal" style="color:var(--gold);">Rs 100</strong></span>
+              <span class="pill">PKR</span>
             </div>
             <button class="btn-green" id="avBetBtn" onclick="avPlaceBet()">Place Bet</button>
           </div>
@@ -332,11 +337,19 @@
           <span class="pill" id="dtTimer">BET: 10s</span>
         </div>
 
-        <div class="dt-table">
-          <div class="dt-cards">
-            <div class="card-slot"><div class="play-card" id="cardD">K♠</div><small style="color:var(--gold);font-weight:800;">DRAGON</small></div>
-            <strong style="font-size:22px;color:var(--gold);">VS</strong>
-            <div class="card-slot"><div class="play-card red" id="cardT">3♦</div><small style="color:#7dd3fc;font-weight:800;">TIGER</small></div>
+        <div class="dt-temple">
+          <div class="dt-beasts">
+            <div class="beast-box">
+              <span class="beast-ico">🐉</span>
+              <div class="play-card" id="cardD">K♠</div>
+              <span>DRAGON</span>
+            </div>
+            <strong style="font-size:24px;color:var(--gold);">VS</strong>
+            <div class="beast-box right">
+              <span>TIGER</span>
+              <div class="play-card red" id="cardT">3♦</div>
+              <span class="beast-ico">🐯</span>
+            </div>
           </div>
 
           <div class="road" id="dtRoad"></div>
@@ -345,17 +358,17 @@
             <div class="z-box d" id="zoneD" onclick="betDT('DRAGON')">
               <div style="font-size:20px;font-weight:900;">Dragon 1:1</div>
               <div class="z-chips" id="zChipsD"></div>
-              <span class="pill" id="poolD">0 Players • 0 Coins</span>
+              <span class="pill" id="poolD">0 Players • Rs 0</span>
             </div>
             <div class="z-box tie" id="zoneTie" onclick="betDT('TIE')">
               <div style="font-size:20px;font-weight:900;">Tie 8:1</div>
               <div class="z-chips" id="zChipsTie"></div>
-              <span class="pill" id="poolTie">0 Players • 0 Coins</span>
+              <span class="pill" id="poolTie">0 Players • Rs 0</span>
             </div>
             <div class="z-box t" id="zoneT" onclick="betDT('TIGER')">
               <div style="font-size:20px;font-weight:900;">Tiger 1:1</div>
               <div class="z-chips" id="zChipsT"></div>
-              <span class="pill" id="poolT">0 Players • 0 Coins</span>
+              <span class="pill" id="poolT">0 Players • Rs 0</span>
             </div>
             <div class="wait-veil hidden" id="dtWait">Waiting for the next round...</div>
           </div>
@@ -366,7 +379,6 @@
           <button class="chip c500" data-tier="500" onclick="pickTier(500)">500</button>
           <button class="chip c1000" data-tier="1000" onclick="pickTier(1000)">1000</button>
           <button class="chip c3000" data-tier="3000" onclick="pickTier(3000)">3000</button>
-          <span class="pill" id="dtCycle">Cycle 1/10</span>
           <span class="pill" id="dtMyBet">No Bet</span>
         </div>
       </section>
@@ -382,45 +394,95 @@
           <button class="btn-gold" onclick="admUnlock()">Unlock</button>
         </div>
         <div id="admBody" class="hidden" style="margin-top:12px;">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
             <input id="admPhone" placeholder="User Phone" style="max-width:170px;margin:0;" />
-            <input id="admCoins" type="number" placeholder="Coins" style="max-width:130px;margin:0;" />
-            <button class="btn-green" onclick="admSet()">Set Coins</button>
+            <input id="admCoins" type="number" placeholder="Balance (Rs)" style="max-width:140px;margin:0;" />
+            <button class="btn-green" onclick="admSet()">Set Rs</button>
             <button class="btn-gold" onclick="admReset()">Reset Cycles</button>
             <button class="btn-red" onclick="admBlock()">Block/Unblock</button>
           </div>
+          <h4>Users &amp; Internal Cycles</h4>
+          <div style="overflow:auto;margin-bottom:14px;">
+            <table><thead><tr><th>Name</th><th>Phone</th><th>Balance (Rs)</th><th>Cycles</th><th>Status</th></tr></thead><tbody id="admRows"></tbody></table>
+          </div>
+          <h4>Deposit &amp; Withdraw Requests</h4>
           <div style="overflow:auto;">
-            <table><thead><tr><th>Name</th><th>Phone</th><th>Coins</th><th>Cycles</th><th>Status</th></tr></thead><tbody id="admRows"></tbody></table>
+            <table><thead><tr><th>Type</th><th>User</th><th>Method/TID</th><th>Amount (Rs)</th><th>Action</th></tr></thead><tbody id="admReqRows"></tbody></table>
           </div>
         </div>
       </section>
     </main>
   </div>
 
+  <!-- DEPOSIT MODAL -->
+  <div id="modalDeposit" class="modal-bg hidden">
+    <div class="modal-card">
+      <div class="head-row"><strong>Easypaisa Deposit</strong><button class="back-btn" onclick="closeModals()">✕</button></div>
+      <div class="pay-box">
+        <div><strong>Method:</strong> Easypaisa</div>
+        <div><strong>Account Title:</strong> EHTISHAM HASHIM</div>
+        <div><strong>Number:</strong> <span id="epNum">03299159442</span> <button class="buy-btn" style="margin-left:6px;" onclick="copyEp()">Copy</button></div>
+      </div>
+      <input id="depAmt" type="number" placeholder="Amount in Rs (e.g. 500)" />
+      <input id="depTid" type="text" placeholder="Easypaisa Transaction ID (TID)" />
+      <button class="btn-green" style="width:100%;" onclick="submitDeposit()">Submit Deposit Request</button>
+    </div>
+  </div>
+
+  <!-- WITHDRAW MODAL -->
+  <div id="modalWithdraw" class="modal-bg hidden">
+    <div class="modal-card">
+      <div class="head-row"><strong>Withdraw (PKR)</strong><button class="back-btn" onclick="closeModals()">✕</button></div>
+      <select id="wdMethod">
+        <option value="JazzCash">JazzCash</option>
+        <option value="Easypaisa">Easypaisa</option>
+      </select>
+      <input id="wdAcc" type="tel" placeholder="Account Number (e.g. 03001234567)" />
+      <input id="wdAmt" type="number" placeholder="Withdraw Amount (Rs)" />
+      <button class="btn-gold" style="width:100%;" onclick="submitWithdraw()">Submit Withdraw Request</button>
+    </div>
+  </div>
+
   <footer class="bottom-bar">
     <div class="bot-item" onclick="goTab('lobby')"><span>🏠</span>LOBBY</div>
-    <div class="bot-item" onclick="claimDailyBonus()"><span>🎁</span>BONUS</div>
+    <div class="bot-item" onclick="openModal('withdraw')"><span>💸</span>WITHDRAW</div>
     <div class="bot-item" onclick="goTab('av')"><span>✈️</span>AVIATOR</div>
     <div class="bot-item" onclick="goTab('dt')"><span>🐉</span>D/T</div>
-    <button class="dep-btn" onclick="openNotice('Top-up Admin Panel se hota hai.')">DEPOSIT</button>
+    <button class="dep-btn" onclick="openModal('deposit')">DEPOSIT</button>
   </footer>
 
   <div id="toast" class="toast"></div>
 
   <script>
     const CYCLE = [0,1,0,0,1,0,1,0,0,1];
-    const DB_KEY = 'lucky101_pro_v1_users', SES_KEY = 'lucky101_pro_v1_ses';
+    const DB_KEY = 'lucky101_pkr_v1_users', SES_KEY = 'lucky101_pkr_v1_ses', REQ_KEY = 'lucky101_pkr_v1_reqs';
     const DAILY_TOTAL_AV = 2880;
     let authMode='login', tier=100, admOpen=false, soundOn=true;
 
     function seededRand(seed){ let x=Math.sin(seed*12.9898+78.233)*43758.5453; return x-Math.floor(x); }
-    function beep(freq,dur=0.08){
+
+    // Soft Web Audio SFX for Bet, Win, Loss
+    let audioCtx = null;
+    function playSfx(type){
       if(!soundOn) return;
       try{
-        const ctx=new (window.AudioContext||window.webkitAudioContext)();
-        const o=ctx.createOscillator(), g=ctx.createGain();
-        o.frequency.value=freq; g.gain.value=0.06; o.connect(g); g.connect(ctx.destination);
-        o.start(); o.stop(ctx.currentTime+dur);
+        if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.connect(g); g.connect(audioCtx.destination);
+        if(type==='bet'){
+          o.type='triangle'; o.frequency.setValueAtTime(520,now); o.frequency.exponentialRampToValueAtTime(760,now+0.07);
+          g.gain.setValueAtTime(0.05,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.09);
+          o.start(now); o.stop(now+0.1);
+        } else if(type==='win'){
+          o.type='sine'; o.frequency.setValueAtTime(660,now); o.frequency.setValueAtTime(880,now+0.08); o.frequency.setValueAtTime(1120,now+0.16);
+          g.gain.setValueAtTime(0.06,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.28);
+          o.start(now); o.stop(now+0.3);
+        } else {
+          o.type='sawtooth'; o.frequency.setValueAtTime(280,now); o.frequency.exponentialRampToValueAtTime(110,now+0.24);
+          g.gain.setValueAtTime(0.045,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.26);
+          o.start(now); o.stop(now+0.28);
+        }
       }catch(_){}
     }
     function toggleSound(){ soundOn=!soundOn; document.getElementById('sndIcon').textContent=soundOn?'🔊':'🔇'; }
@@ -430,6 +492,8 @@
 
     const loadDB=()=>JSON.parse(localStorage.getItem(DB_KEY)||'{}');
     const saveDB=(d)=>localStorage.setItem(DB_KEY,JSON.stringify(d));
+    const loadReqs=()=>JSON.parse(localStorage.getItem(REQ_KEY)||'[]');
+    const saveReqs=(r)=>localStorage.setItem(REQ_KEY,JSON.stringify(r));
     const norm=(p)=>(p||'').replace(/[^\d+]/g,'').trim();
     const me=()=>{const p=localStorage.getItem(SES_KEY); return p?(loadDB()[p]||null):null;};
 
@@ -437,7 +501,33 @@
       const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pw));
       return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
     }
-    function openNotice(m){ const t=document.getElementById('toast'); t.textContent=m; t.className='toast show'; clearTimeout(t._t); t._t=setTimeout(()=>t.className='toast',2200); }
+    function openNotice(m){ const t=document.getElementById('toast'); t.textContent=m; t.className='toast show'; clearTimeout(t._t); t._t=setTimeout(()=>t.className='toast',2300); }
+    function openModal(kind){ closeModals(); document.getElementById(kind==='deposit'?'modalDeposit':'modalWithdraw').classList.remove('hidden'); }
+    function closeModals(){ document.getElementById('modalDeposit').classList.add('hidden'); document.getElementById('modalWithdraw').classList.add('hidden'); }
+    function copyEp(){ navigator.clipboard?.writeText('03299159442'); openNotice('Easypaisa number copied: 03299159442'); }
+
+    function submitDeposit(){
+      const u=me(); if(!u) return;
+      const amt=Number(document.getElementById('depAmt').value);
+      const tid=(document.getElementById('depTid').value||'').trim();
+      if(!amt||amt<100||tid.length<4) return openNotice('Min Rs 100 aur valid TID enter karein.');
+      const reqs=loadReqs();
+      reqs.unshift({id:Date.now(),type:'DEPOSIT',phone:u.phone,name:u.name,detail:'Easypaisa TID: '+tid,amt,status:'PENDING'});
+      saveReqs(reqs); closeModals(); openNotice('Deposit request submitted!'); admRender();
+    }
+    function submitWithdraw(){
+      const u=me(); if(!u) return;
+      const method=document.getElementById('wdMethod').value;
+      const acc=norm(document.getElementById('wdAcc').value);
+      const amt=Number(document.getElementById('wdAmt').value);
+      if(!/^\d{10,13}$/.test(acc)||!amt||amt<200) return openNotice('Valid account & min Rs 200.');
+      const db=loadDB();
+      if(db[u.phone].balance<amt) return openNotice('Balance kam hai!');
+      db[u.phone].balance-=amt; saveDB(db); syncUI();
+      const reqs=loadReqs();
+      reqs.unshift({id:Date.now(),type:'WITHDRAW',phone:u.phone,name:u.name,detail:`${method}: ${acc}`,amt,status:'PENDING'});
+      saveReqs(reqs); closeModals(); openNotice('Withdraw request sent!'); admRender();
+    }
 
     function setAuthMode(m){
       authMode=m;
@@ -479,12 +569,7 @@
     function pickTier(t){
       tier=t;
       document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',Number(c.dataset.tier)===t));
-      document.getElementById('avStakeVal').textContent=t;
-      syncUI();
-    }
-    function claimDailyBonus(){
-      const u=me(); if(!u) return openNotice('Login first!');
-      const db=loadDB(); db[u.phone].balance+=500; saveDB(db); syncUI(); beep(880); openNotice('+500 Bonus!');
+      document.getElementById('avStakeVal').textContent=`Rs ${t}`;
     }
     function consumeCycle(phone,t){
       const db=loadDB(), u=db[phone];
@@ -514,19 +599,27 @@
     function renderAvFeed(crashed){
       const box=document.getElementById('feedRows');
       if(crashed){
-        document.getElementById('feedTotal').textContent='0';
+        document.getElementById('feedTotal').textContent='Rs 0';
         box.innerHTML='<div class="feed-empty">Crashed — waiting for next round...</div>';
         return;
       }
       const list=[...avFeed];
       if(avStake>0&&me()) list.unshift({name:me().name, coins:avStake, me:true, tag:avCashed?'OK':'LIVE'});
-      document.getElementById('feedTotal').textContent=list.reduce((s,x)=>s+x.coins,0);
-      box.innerHTML=list.map(p=>`<div class="feed-row ${p.me?'me':''}"><span>${p.name}</span><strong style="color:var(--gold);">${p.coins}</strong><span>${p.tag||'BET'}</span></div>`).join('');
+      document.getElementById('feedTotal').textContent='Rs '+list.reduce((s,x)=>s+x.coins,0);
+      box.innerHTML=list.map(p=>`<div class="feed-row ${p.me?'me':''}"><span>${p.name}</span><strong style="color:var(--gold);">Rs ${p.coins}</strong><span>${p.tag||'BET'}</span></div>`).join('');
     }
 
     const avCtx=document.getElementById('avCanvas').getContext('2d');
     function drawAviator(isBetting, elapsed, multVal, crashed, roundId){
-      const w=900, h=310; avCtx.clearRect(0,0,w,h);
+      const w=900, h=315; avCtx.clearRect(0,0,w,h);
+      avCtx.save(); avCtx.translate(0,h);
+      for(let i=0;i<22;i++){
+        avCtx.rotate(-0.08);
+        avCtx.fillStyle=i%2===0?'rgba(255,255,255,0.03)':'rgba(0,0,0,0)';
+        avCtx.beginPath(); avCtx.moveTo(0,0); avCtx.lineTo(1400,-120); avCtx.lineTo(1400,120); avCtx.closePath(); avCtx.fill();
+      }
+      avCtx.restore();
+
       if(isBetting){
         trail=[];
         document.getElementById('avMult').textContent='WAIT';
@@ -539,7 +632,7 @@
       trail.push({x:px,y:py}); if(trail.length>120) trail.shift();
       if(trail.length>1){
         const grad=avCtx.createLinearGradient(0,0,0,h);
-        grad.addColorStop(0,crashed?'rgba(255,59,92,0.45)':'rgba(225,29,72,0.5)');
+        grad.addColorStop(0,crashed?'rgba(255,59,92,0.45)':'rgba(225,29,72,0.52)');
         grad.addColorStop(1,'rgba(7,4,16,0.02)');
         avCtx.beginPath(); avCtx.moveTo(trail[0].x,h);
         for(const pt of trail) avCtx.lineTo(pt.x,pt.y);
@@ -569,18 +662,18 @@
     function avPlaceBet(){
       if((Math.floor(Date.now()/1000)%30)>=10) return openNotice('Bet sirf pehle 10s mein!');
       const u=me(); if(!u||u.blocked||avStake>0) return;
-      if(u.balance<tier) return openNotice('Insufficient coins!');
+      if(u.balance<tier) return openNotice('Balance kam hai — Deposit karein!');
       const db=loadDB(); db[u.phone].balance-=tier; saveDB(db); syncUI();
       avStake=tier; avCashed=false; avForcedCrash=false;
-      document.getElementById('avStakeBadge').textContent=`Stake ${avStake}`;
-      beep(620); renderAvFeed(false); openNotice(`Bet ${avStake} locked!`);
+      document.getElementById('avStakeBadge').textContent=`Stake Rs ${avStake}`;
+      playSfx('bet'); renderAvFeed(false); openNotice(`Bet Rs ${avStake} locked!`);
     }
     function avCashOut(){
       if((Math.floor(Date.now()/1000)%30)<10) return openNotice('Takeoff ka wait karein!');
       const u=me(); if(!u||!avStake||avCashed) return;
       avCashed=true; const {db,u:rec,win}=consumeCycle(u.phone,avStake);
-      if(win){const pay=avStake*2; rec.balance+=pay; beep(1040,0.14); openNotice(`Cash Out +${pay}!`);}
-      else{avForcedCrash=true; beep(180,0.22); openNotice(`Crashed! -${avStake}`);}
+      if(win){const pay=avStake*2; rec.balance+=pay; playSfx('win'); openNotice(`Cash Out +Rs ${pay}!`);}
+      else{avForcedCrash=true; playSfx('loss'); openNotice(`Crashed! -Rs ${avStake}`);}
       saveDB(db); syncUI(); avStake=0;
       document.getElementById('avStakeBadge').textContent='No Stake';
       document.getElementById('avCashBtn').disabled=true;
@@ -594,21 +687,21 @@
     }
     function updateDtPools(roundId){
       const dP=8+Math.floor(seededRand(roundId*3)*16), tP=8+Math.floor(seededRand(roundId*5)*16), tieP=2+Math.floor(seededRand(roundId*7)*6);
-      document.getElementById('poolD').textContent=`${dP} Players • ${dP*350} Coins`;
-      document.getElementById('poolT').textContent=`${tP} Players • ${tP*350} Coins`;
-      document.getElementById('poolTie').textContent=`${tieP} Players • ${tieP*200} Coins`;
+      document.getElementById('poolD').textContent=`${dP} Players • Rs ${dP*350}`;
+      document.getElementById('poolT').textContent=`${tP} Players • Rs ${tP*350}`;
+      document.getElementById('poolTie').textContent=`${tieP} Players • Rs ${tieP*200}`;
       ['zChipsD','zChipsT','zChipsTie'].forEach(id=>document.getElementById(id).innerHTML='');
     }
     function betDT(side){
       if((Math.floor(Date.now()/1000)%16)>=10) return openNotice('Round locked!');
       const u=me(); if(!u||u.blocked||dtBet) return openNotice(dtBet?'Already bet!':'Login required');
-      if(u.balance<tier) return openNotice('Insufficient coins!');
+      if(u.balance<tier) return openNotice('Balance kam hai — Deposit karein!');
       const db=loadDB(); db[u.phone].balance-=tier; saveDB(db); syncUI();
       dtBet={side,stake:tier};
       const slotId=side==='DRAGON'?'zChipsD':side==='TIGER'?'zChipsT':'zChipsTie';
-      document.getElementById(slotId).innerHTML=`<span class="z-chip">${tier}</span>`;
-      document.getElementById('dtMyBet').textContent=`Bet: ${tier} on ${side}`;
-      beep(660); openNotice(`Bet ${tier} on ${side}`);
+      document.getElementById(slotId).innerHTML=`<span class="z-chip">Rs ${tier}</span>`;
+      document.getElementById('dtMyBet').textContent=`Bet: Rs ${tier} on ${side}`;
+      playSfx('bet'); openNotice(`Bet Rs ${tier} on ${side}`);
     }
     function revealDT(roundId){
       const dR=1+Math.floor(seededRand(roundId*17)*13), tR=1+Math.floor(seededRand(roundId*23)*13);
@@ -624,23 +717,43 @@
       if(dtBet&&me()){
         const {side,stake}=dtBet;
         const {db,u,win}=consumeCycle(me().phone,stake);
-        if(win){const pay=side==='TIE'?stake*8:stake*2; u.balance+=pay; beep(980,0.14); openNotice(`DT WIN +${pay}!`);}
-        else{beep(210,0.18); openNotice(`DT LOSS -${stake}`);}
+        if(win){const pay=side==='TIE'?stake*8:stake*2; u.balance+=pay; playSfx('win'); openNotice(`DT WIN +Rs ${pay}!`);}
+        else{playSfx('loss'); openNotice(`DT LOSS -Rs ${stake}`);}
         saveDB(db); syncUI(); dtBet=null; document.getElementById('dtMyBet').textContent='No Bet';
       }
     }
 
     // ADMIN
     function admUnlock(){ admOpen=document.getElementById('admPin').value==='1234'; document.getElementById('admBody').classList.toggle('hidden',!admOpen); admRender(); }
-    function admSet(){ const p=norm(document.getElementById('admPhone').value),v=Number(document.getElementById('admCoins').value),db=loadDB(); if(db[p]&&v>=0){db[p].balance=v;saveDB(db);admRender();syncUI();openNotice('Updated');} }
-    function admReset(){ const p=norm(document.getElementById('admPhone').value),db=loadDB(); if(db[p]){db[p].indices={100:0,500:0,1000:0,3000:0};saveDB(db);admRender();syncUI();openNotice('Reset');} }
+    function admSet(){ const p=norm(document.getElementById('admPhone').value),v=Number(document.getElementById('admCoins').value),db=loadDB(); if(db[p]&&v>=0){db[p].balance=v;saveDB(db);admRender();syncUI();openNotice('Balance Updated');} }
+    function admReset(){ const p=norm(document.getElementById('admPhone').value),db=loadDB(); if(db[p]){db[p].indices={100:0,500:0,1000:0,3000:0};saveDB(db);admRender();syncUI();openNotice('Cycles Reset');} }
     function admBlock(){ const p=norm(document.getElementById('admPhone').value),db=loadDB(); if(db[p]){db[p].blocked=!db[p].blocked;saveDB(db);admRender();syncUI();openNotice('Toggled');} }
+    function approveReq(id,ok){
+      const reqs=loadReqs(), item=reqs.find(r=>r.id===id); if(!item||item.status!=='PENDING') return;
+      const db=loadDB();
+      if(ok){
+        if(item.type==='DEPOSIT' && db[item.phone]) db[item.phone].balance+=item.amt;
+        item.status='APPROVED';
+      } else {
+        if(item.type==='WITHDRAW' && db[item.phone]) db[item.phone].balance+=item.amt;
+        item.status='REJECTED';
+      }
+      saveDB(db); saveReqs(reqs); admRender(); syncUI(); openNotice(item.status);
+    }
     function admRender(){
       if(!admOpen) return;
       document.getElementById('admRows').innerHTML=Object.values(loadDB()).map(u=>{
         const i=u.indices||{100:0,500:0,1000:0,3000:0};
-        return `<tr><td>${u.name||'—'}</td><td>${u.phone}</td><td>${u.balance}</td><td>${i[100]}/${i[500]}/${i[1000]}/${i[3000]}</td><td>${u.blocked?'Blocked':'Active'}</td></tr>`;
+        return `<tr><td>${u.name||'—'}</td><td>${u.phone}</td><td>Rs ${u.balance}</td><td>${i[100]}/${i[500]}/${i[1000]}/${i[3000]}</td><td>${u.blocked?'Blocked':'Active'}</td></tr>`;
       }).join('');
+      document.getElementById('admReqRows').innerHTML=loadReqs().map(r=>`
+        <tr>
+          <td>${r.type} (${r.status})</td>
+          <td>${r.name} (${r.phone})</td>
+          <td>${r.detail}</td>
+          <td>Rs ${r.amt}</td>
+          <td>${r.status==='PENDING'?`<button class="buy-btn" onclick="approveReq(${r.id},true)">Approve</button> <button class="btn-red" style="padding:4px 8px;font-size:11px;" onclick="approveReq(${r.id},false)">Reject</button>`:'—'}</td>
+        </tr>`).join('') || '<tr><td colspan="5">No requests yet</td></tr>';
     }
 
     function syncUI(){
@@ -650,10 +763,7 @@
       if(u){
         document.getElementById('playerName').textContent=u.name||u.phone;
         document.getElementById('playerId').textContent=u.id;
-        document.getElementById('balVal').textContent=u.balance.toFixed(2);
-        const s=((u.indices&&u.indices[tier])||0)+1;
-        document.getElementById('avCycle').textContent=`Cycle ${s}/10`;
-        document.getElementById('dtCycle').textContent=`Cycle ${s}/10`;
+        document.getElementById('balVal').textContent=Math.round(u.balance).toLocaleString();
       }
     }
 
@@ -679,7 +789,6 @@
       const multVal=Number((1+Math.pow(elapsed/20,1.5)*7.2).toFixed(2));
       const crashed=!isBetting&&(avForcedCrash||multVal>=avCrashMult);
 
-      // Auto Cash Out
       const autoOn=document.getElementById('autoCashChk').checked;
       const autoTarget=Number(document.getElementById('autoCashTarget').value)||2;
       if(autoOn && !isBetting && !crashed && avStake>0 && !avCashed && multVal>=autoTarget) avCashOut();
