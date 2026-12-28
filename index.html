@@ -101,7 +101,7 @@
     .h-pill.mid { background: rgba(168,85,247,0.22); color: #d8b4fe; }
     .h-pill.high { background: rgba(236,72,153,0.25); color: #f9a8d4; }
 
-    /* AVIATOR — CONTROLS UP, ROUND STAKES DOWN */
+    /* AVIATOR */
     .av-screen {
       position: relative; height: 295px; border-radius: 18px; overflow: hidden;
       background: #070410; border: 1.5px solid rgba(225,29,72,0.7);
@@ -124,10 +124,10 @@
       margin-top: 12px; background: #090514; border: 1px solid rgba(255,255,255,0.14);
       border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 6px;
     }
-    .feed-row { display: flex; justify-content: space-between; font-size: 12px; background: rgba(255,255,255,0.05); padding: 7px 10px; border-radius: 8px; animation: rowPop 0.25s ease; }
+    .feed-row { display: flex; justify-content: space-between; font-size: 12px; background: rgba(255,255,255,0.05); padding: 7px 10px; border-radius: 8px; transition: all 0.2s ease; }
     .feed-row.me { border: 1px solid var(--gold); background: rgba(255,212,71,0.14); }
+    .feed-row.cashed { background: rgba(34,197,94,0.16); border: 1px solid rgba(34,197,94,0.45); }
     .feed-empty { color: #94a3b8; font-size: 12px; text-align: center; padding: 20px 8px; }
-    @keyframes rowPop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
     /* DRAGON TIGER */
     .dt-hero-wrap {
@@ -195,21 +195,21 @@
     .z-pool.bump { transform: scale(1.16); color: var(--gold); }
     .z-chip { position: relative; z-index: 2; margin-top: 6px; background: #090514; border: 1.5px dashed var(--gold); color: var(--gold); font-size: 11px; font-weight: 900; padding: 2px 9px; border-radius: 999px; }
 
-    /* BIG 3-2-1 COUNTDOWN & WINNER ANIMATIONS */
+    /* MEGA BANNERS */
     .mega-banner {
-      position: absolute; left: -12px; right: -12px; top: 50%; transform: translateY(-50%) scale(0.86); z-index: 9; pointer-events: none;
-      text-align: center; padding: 10px 14px; font-size: 30px; font-weight: 900; letter-spacing: 1px; color: #fde047;
+      position: absolute; left: -12px; right: -12px; top: 50%; transform: translateY(-50%) scale(0.9); z-index: 9; pointer-events: none;
+      text-align: center; padding: 10px 14px; font-size: 28px; font-weight: 900; letter-spacing: 1px; color: #fde047;
       background: linear-gradient(90deg, rgba(0,0,0,0.06), rgba(34,10,4,0.95) 20%, rgba(34,10,4,0.95) 80%, rgba(0,0,0,0.06));
       border-top: 2px solid rgba(255,212,71,0.75); border-bottom: 2px solid rgba(255,212,71,0.75);
       text-shadow: 0 0 18px #ea580c, 0 3px 6px #000;
-      animation: megaPop 0.35s cubic-bezier(.2,1.4,.4,1) forwards;
+      animation: megaPop 0.3s cubic-bezier(.2,1.4,.4,1) forwards;
     }
+    .mega-banner.closed { color: #fda4af; text-shadow: 0 0 18px #be123c, 0 3px 6px #000; }
     .mega-banner.win-d { color: #93c5fd; text-shadow: 0 0 22px #2563eb, 0 3px 6px #000; }
     .mega-banner.win-t { color: #fde047; text-shadow: 0 0 22px #ea580c, 0 3px 6px #000; }
     .mega-banner.win-tie { color: #86efac; text-shadow: 0 0 22px #16a34a, 0 3px 6px #000; }
-    @keyframes megaPop { from { opacity: 0; transform: translateY(-50%) scale(0.55); } to { opacity: 1; transform: translateY(-50%) scale(1.04); } }
+    @keyframes megaPop { from { opacity: 0; transform: translateY(-50%) scale(0.6); } to { opacity: 1; transform: translateY(-50%) scale(1.03); } }
 
-    /* FLYING CHIP */
     .fly-chip {
       position: fixed; z-index: 120; pointer-events: none; width: 44px; height: 44px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; color: #fff;
@@ -306,7 +306,7 @@
         <div class="banner-hero">
           <div>
             <div style="font-size:18px;font-weight:900;">LUCKY 101 PKR LOUNGE</div>
-            <div style="font-size:12px;color:#e2e8f0;">Easypaisa Deposit • JazzCash &amp; Easypaisa Withdraw • Synced Live Rounds</div>
+            <div style="font-size:12px;color:#e2e8f0;">Easypaisa Deposit • JazzCash &amp; Easypaisa Withdraw • 30s Synced Rounds</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn-green" onclick="openModal('deposit')">Easypaisa Deposit</button>
@@ -319,19 +319,19 @@
             <span class="badge-right" id="lobbyGameNum">GAME #1 / 2880</span>
             <div style="font-size:56px;margin-bottom:8px;">✈️</div>
             <div class="card-title">AVIATOR PRO</div>
-            <div class="card-sub">Normal Crash • 10s Bet • 20s Flight</div>
+            <div class="card-sub">10s Bet • 20s Flight • Genuine Cash Out</div>
           </div>
           <div class="g-card dt" onclick="goTab('dt')">
-            <span class="badge-top">SYNCED</span>
+            <span class="badge-top">30S</span>
             <span class="badge-right">1:1 • 8:1</span>
             <div style="font-size:56px;margin-bottom:8px;">🐉🆚🐯</div>
             <div class="card-title">DRAGON TIGER</div>
-            <div class="card-sub">Same Clock All Users • Live Chips • 3-2-1 Alerts</div>
+            <div class="card-sub">10s Bet • 20s Game • Same Clock All Users</div>
           </div>
         </div>
       </section>
 
-      <!-- AVIATOR (BUTTONS UP, ROUND STAKES DOWN) -->
+      <!-- AVIATOR -->
       <section id="tabAv" class="panel hidden">
         <div class="head-row">
           <button class="back-btn" onclick="goTab('lobby')">⬅ Lobby</button>
@@ -349,6 +349,7 @@
           </div>
           <div class="av-center" id="avMult">1.00x</div>
           <div class="av-bot" id="avPlayersPill">👥 0 • Rs 0</div>
+          <div class="mega-banner hidden" id="avMega">3 — BET NOW!</div>
         </div>
 
         <div class="av-ctrl-stack">
@@ -383,7 +384,7 @@
         </div>
       </section>
 
-      <!-- DRAGON TIGER (SYNCED + FLYING CHIPS + 3-2-1 + WIN BANNER) -->
+      <!-- DRAGON TIGER (10S BET + 20S GAME = 30S) -->
       <section id="tabDt" class="panel hidden">
         <div class="head-row">
           <button class="back-btn" onclick="goTab('lobby')">⬅ Lobby</button>
@@ -423,7 +424,7 @@
             <div class="road-strip" id="dtRoad"></div>
 
             <div class="zones-3">
-              <div class="z-panel d" id="zoneD" onclick="betDT('DRAGON', event)">
+              <div class="z-panel d" id="zoneD" onclick="betDT('DRAGON')">
                 <div class="z-wm">🐉</div>
                 <div class="z-lbl">Dragon</div>
                 <div class="z-pay">1:1</div>
@@ -431,7 +432,7 @@
                 <div class="z-chip hidden" id="zChipD"></div>
               </div>
 
-              <div class="z-panel tie" id="zoneTie" onclick="betDT('TIE', event)">
+              <div class="z-panel tie" id="zoneTie" onclick="betDT('TIE')">
                 <div class="z-wm">⚖️</div>
                 <div class="z-lbl">Tie</div>
                 <div class="z-pay">8:1</div>
@@ -439,7 +440,7 @@
                 <div class="z-chip hidden" id="zChipTie"></div>
               </div>
 
-              <div class="z-panel t" id="zoneT" onclick="betDT('TIGER', event)">
+              <div class="z-panel t" id="zoneT" onclick="betDT('TIGER')">
                 <div class="z-wm">🐯</div>
                 <div class="z-lbl">Tiger</div>
                 <div class="z-pay">1:1</div>
@@ -447,7 +448,7 @@
                 <div class="z-chip hidden" id="zChipT"></div>
               </div>
 
-              <div class="mega-banner hidden" id="dtMega">3</div>
+              <div class="mega-banner hidden" id="dtMega">3 — BET NOW!</div>
             </div>
 
             <div class="trend-bar">
@@ -544,20 +545,19 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const DB_KEY = 'lucky101_pkr_v4_users', SES_KEY = 'lucky101_pkr_v4_ses', REQ_KEY = 'lucky101_pkr_v4_reqs';
+    const DB_KEY = 'lucky101_pkr_v5_users', SES_KEY = 'lucky101_pkr_v5_ses', REQ_KEY = 'lucky101_pkr_v5_reqs';
     const DAILY_TOTAL_AV = 2880;
     let authMode='login', tier=100, admOpen=false, soundOn=true;
 
     function seededRand(seed){ let x=Math.sin(seed*12.9898+78.233)*43758.5453; return x-Math.floor(x); }
     function sampleCrashPoint(roundId){
       const r = seededRand(roundId * 97 + 13);
-      if (r < 0.14) return Number((1.00 + seededRand(roundId * 19) * 0.16).toFixed(2));
-      if (r < 0.65) return Number((1.18 + seededRand(roundId * 23) * 1.65).toFixed(2));
-      if (r < 0.91) return Number((2.85 + seededRand(roundId * 29) * 4.9).toFixed(2));
-      return Number((7.8 + seededRand(roundId * 37) * 14.0).toFixed(2));
+      if (r < 0.10) return Number((1.05 + seededRand(roundId * 19) * 0.25).toFixed(2));
+      if (r < 0.62) return Number((1.35 + seededRand(roundId * 23) * 2.2).toFixed(2));
+      if (r < 0.90) return Number((3.6 + seededRand(roundId * 29) * 5.2).toFixed(2));
+      return Number((8.8 + seededRand(roundId * 37) * 14.0).toFixed(2));
     }
 
-    // Mobile-safe Web Audio SFX
     let audioCtx = null;
     function unlockAudio(){
       try{
@@ -616,8 +616,8 @@
       setTimeout(()=>chip.remove(), 600);
     }
 
-    let avRoundId=-1, avCrashMult=1.45, avStake=0, avCashed=false, propAngle=0, trail=[], avFeed=[];
-    let dtRoundId=-1, dtBet=null, dtRevealed=-1, lastTickSec=-1;
+    let avRoundId=-1, avCrashMult=2.45, avStake=0, avCashed=false, avCurrentMult=1.0, propAngle=0, trail=[], avFeed=[];
+    let dtRoundId=-1, dtBet=null, dtRevealed=-1, lastTickSec=-1, lastAvTickSec=-1, lastFeedMutateSec=-1;
     let dtPools={DRAGON:0,TIGER:0,TIE:0}, dtCounts={DRAGON:0,TIGER:0,TIE:0}, dtFeed=[];
     let dtRoad=['TIE','T','T','D','T','D','D','T','D','T','D','T','D','D'];
 
@@ -719,7 +719,20 @@
       const stakes=[100,500,1000,3000];
       avFeed=Array.from({length:6},(_,i)=>{
         const r=seededRand(roundId*29+i*13);
-        return {name:names[Math.floor(r*names.length)]+'_'+(10+Math.floor(r*89)), coins:stakes[Math.floor(r*4)], me:false};
+        return {name:names[Math.floor(r*names.length)]+'_'+(10+Math.floor(r*89)), coins:stakes[Math.floor(r*4)], me:false, cashedAt:null};
+      });
+    }
+    function mutateAvFeed(nowSec, multVal){
+      if(lastFeedMutateSec===nowSec) return;
+      lastFeedMutateSec=nowSec;
+      const stakes=[100,500,1000,3000];
+      avFeed.forEach((p,i)=>{
+        const r=seededRand(nowSec*17+i*11);
+        if(!p.cashedAt && multVal>1.25 && r>0.72){
+          p.cashedAt = multVal.toFixed(2)+'x';
+        } else if(r<0.22){
+          p.coins = stakes[Math.floor(seededRand(nowSec*31+i)*4)];
+        }
       });
     }
     function renderAvFeed(crashed){
@@ -730,9 +743,9 @@
         return;
       }
       const list=[...avFeed];
-      if(avStake>0&&me()) list.unshift({name:me().name, coins:avStake, me:true, tag:avCashed?'OK':'LIVE'});
+      if(avStake>0&&me()) list.unshift({name:me().name, coins:avStake, me:true, cashedAt:avCashed?'CASHED':null});
       document.getElementById('feedTotal').textContent='Rs '+list.reduce((s,x)=>s+x.coins,0);
-      box.innerHTML=list.map(p=>`<div class="feed-row ${p.me?'me':''}"><span>${p.name}</span><strong style="color:var(--gold);">Rs ${p.coins}</strong><span>${p.tag||'BET'}</span></div>`).join('');
+      box.innerHTML=list.map(p=>`<div class="feed-row ${p.me?'me':''} ${p.cashedAt?'cashed':''}"><span>${p.name}</span><strong style="color:var(--gold);">Rs ${p.coins}</strong><span>${p.cashedAt||'BET'}</span></div>`).join('');
     }
 
     const avCtx=document.getElementById('avCanvas').getContext('2d');
@@ -786,7 +799,7 @@
     }
 
     function avPlaceBet(){
-      if((Math.floor(Date.now()/1000)%30)>=10) return openNotice('Bet sirf pehle 10s mein!');
+      if((Math.floor(Date.now()/1000)%30)>=10) return openNotice('BET CLOSE — next round ka wait karein!');
       const u=me(); if(!u||u.blocked||avStake>0) return;
       if(u.balance<tier) return openNotice('Balance kam hai — Deposit karein!');
       const db=loadDB(); db[u.phone].balance-=tier; saveDB(db); syncUI();
@@ -795,17 +808,11 @@
       flyChip(tier, document.getElementById('avBetBtn'), document.querySelector('.av-screen'));
       playSfx('bet'); renderAvFeed(false); openNotice(`Bet Rs ${avStake} locked!`);
     }
-    function avCashOut(liveMult){
-      const nowSec=Math.floor(Date.now()/1000)%30;
-      if(nowSec<10) return openNotice('Takeoff ka wait karein!');
+    function avCashOut(){
+      const secInRound = (Date.now()%30000)/1000;
+      if(secInRound < 10) return openNotice('Takeoff ka wait karein!');
       const u=me(); if(!u||!avStake||avCashed) return;
-      const mult = Number(liveMult || (1+Math.pow((nowSec-10)/20,1.5)*9.5).toFixed(2));
-      if(mult >= avCrashMult){
-        avStake=0; playSfx('loss'); openNotice('Plane crash ho chuka tha!');
-        document.getElementById('avStakeBadge').textContent='No Stake';
-        document.getElementById('avCashBtn').disabled=true;
-        return;
-      }
+      const mult = Math.max(1.01, Number(avCurrentMult.toFixed(2)));
       avCashed=true;
       const pay = Math.round(avStake * mult);
       const db=loadDB(); db[u.phone].balance += pay; saveDB(db); syncUI();
@@ -816,7 +823,7 @@
       renderAvFeed(false);
     }
 
-    // DRAGON TIGER (SYNCED + LIVE FLYING CHIPS)
+    // DRAGON TIGER (30s = 10s bet + 20s game)
     const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
     const BOT_NAMES=['Ali_10','Zain_44','Bilal_21','Sana_88','Usman_19','Noor_73','Hamza_09','Tariq_62'];
     function renderRoad(){
@@ -854,7 +861,6 @@
       dtPools={DRAGON:0,TIGER:0,TIE:0}; dtCounts={DRAGON:0,TIGER:0,TIE:0}; dtFeed=[];
       ['zChipD','zChipT','zChipTie'].forEach(id=>{const el=document.getElementById(id); el.textContent=''; el.classList.add('hidden');});
       ['zoneD','zoneT','zoneTie'].forEach(id=>document.getElementById(id).classList.remove('win'));
-      // Seed initial synced bets
       const sides=['DRAGON','TIGER','TIE'], stakes=[100,500,1000,3000];
       for(let i=0;i<4;i++){
         const r=seededRand(roundId*31+i*7);
@@ -862,7 +868,7 @@
       }
     }
     function betDT(side){
-      if((Math.floor(Date.now()/1000)%16)>=10) return openNotice('Round locked!');
+      if((Math.floor(Date.now()/1000)%30)>=10) return openNotice('BET CLOSE!');
       const u=me(); if(!u||u.blocked||dtBet) return openNotice(dtBet?'Already bet!':'Login required');
       if(u.balance<tier) return openNotice('Balance kam hai — Deposit karein!');
       const db=loadDB(); db[u.phone].balance-=tier; saveDB(db); syncUI();
@@ -952,12 +958,14 @@
       const secOfDay=now.getUTCHours()*3600+now.getUTCMinutes()*60+now.getUTCSeconds();
       const dayKey=now.getUTCFullYear()*10000+(now.getUTCMonth()+1)*100+now.getUTCDate();
 
-      // AVIATOR SYNCED
+      // 30s SYNCED ROUND (0-10s BET, 10-30s GAME)
       const dailyGameNum=Math.floor(secOfDay/30)+1;
       const roundId=dayKey*10000+dailyGameNum;
       const secInRound=(nowMs%30000)/1000;
       const isBetting=secInRound<10;
       const elapsed=Math.max(0,secInRound-10);
+
+      // AVIATOR
       document.getElementById('avHeader').textContent=`AVIATOR — GAME #${dailyGameNum} / ${DAILY_TOTAL_AV}`;
       document.getElementById('lobbyGameNum').textContent=`GAME #${dailyGameNum} / ${DAILY_TOTAL_AV}`;
       if(roundId!==avRoundId){
@@ -965,51 +973,67 @@
         if(avStake>0&&!avCashed){avStake=0;document.getElementById('avStakeBadge').textContent='No Stake';}
         renderAvHistory(roundId); buildAvFeed(roundId);
       }
-      const multVal = avCrashMult <= 1.05 ? avCrashMult : Number((1 + Math.pow(elapsed/20, 1.55) * 9.5).toFixed(2));
+      const multVal = Number((1 + Math.pow(elapsed/20, 1.55) * 9.5).toFixed(2));
+      avCurrentMult = multVal;
       const crashed=!isBetting && multVal>=avCrashMult;
       if(crashed && avStake>0 && !avCashed){
         avStake=0; playSfx('loss'); openNotice(`Crashed at ${avCrashMult.toFixed(2)}x!`);
         document.getElementById('avStakeBadge').textContent='No Stake';
       }
+
+      const avMega=document.getElementById('avMega');
+      if(isBetting && (10-secInRound)<=3){
+        const rem=Math.ceil(10-secInRound);
+        avMega.className='mega-banner';
+        avMega.textContent=`${rem} — BET NOW!`;
+        avMega.classList.remove('hidden');
+        if(lastAvTickSec!==nowSec){ lastAvTickSec=nowSec; playSfx('tick'); }
+      } else if(!isBetting && elapsed<1.8){
+        avMega.className='mega-banner closed';
+        avMega.textContent='BET CLOSE';
+        avMega.classList.remove('hidden');
+      } else {
+        avMega.classList.add('hidden');
+      }
+
       const autoOn=document.getElementById('autoCashChk').checked;
       const autoTarget=Number(document.getElementById('autoCashTarget').value)||2;
-      if(autoOn && !isBetting && !crashed && avStake>0 && !avCashed && multVal>=autoTarget) avCashOut(multVal);
+      if(autoOn && !isBetting && !crashed && avStake>0 && !avCashed && multVal>=autoTarget) avCashOut();
+
       document.getElementById('avTimer').textContent=isBetting?`BET: ${Math.ceil(10-secInRound)}s`:crashed?`NEXT: ${Math.ceil(30-secInRound)}s`:`FLIGHT: ${Math.ceil(30-secInRound)}s`;
       document.getElementById('avBetBtn').disabled=!isBetting||avStake>0;
       document.getElementById('avCashBtn').disabled=isBetting||crashed||avStake<=0||avCashed;
       drawAviator(isBetting,elapsed,crashed?avCrashMult:multVal,crashed,roundId);
+      if(!isBetting && !crashed) mutateAvFeed(nowSec, multVal);
       renderAvFeed(crashed);
 
-      // DRAGON TIGER SYNCED + 3-2-1 + LIVE FLYING CHIPS
-      const dtSec=nowSec%16, dtRnd=Math.floor(nowSec/16), dtOpen=dtSec<10;
-      document.getElementById('dtRoundLabel').textContent=`DRAGON TIGER #${(dtRnd%9999)+1}`;
-      if(dtRnd!==dtRoundId){ dtRoundId=dtRnd; dtRevealed=-1; resetDtRound(dtRnd); }
-      document.getElementById('dtTimer').textContent=dtOpen?`BET: ${10-dtSec}s`:`NEXT: ${16-dtSec}s`;
+      // DRAGON TIGER (10s BET + 20s GAME = 30s)
+      document.getElementById('dtRoundLabel').textContent=`DRAGON TIGER #${dailyGameNum}`;
+      if(roundId!==dtRoundId){ dtRoundId=roundId; dtRevealed=-1; resetDtRound(roundId); }
+      document.getElementById('dtTimer').textContent=isBetting?`BET: ${Math.ceil(10-secInRound)}s`:`GAME: ${Math.ceil(30-secInRound)}s`;
 
-      const mega=document.getElementById('dtMega');
-      if(dtOpen && (10-dtSec)<=3){
-        const rem=10-dtSec;
-        mega.className='mega-banner';
-        mega.textContent = `${rem} — BET NOW!`;
-        mega.classList.remove('hidden');
+      const dtMega=document.getElementById('dtMega');
+      if(isBetting && (10-secInRound)<=3){
+        const rem=Math.ceil(10-secInRound);
+        dtMega.className='mega-banner';
+        dtMega.textContent = `${rem} — BET NOW!`;
+        dtMega.classList.remove('hidden');
         if(lastTickSec!==nowSec){ lastTickSec=nowSec; playSfx('tick'); }
-        // Incoming live bets during countdown
-        if(seededRand(nowSec*13)>0.42){
-          const sides=['DRAGON','TIGER','TIE'], stakes=[100,500,1000,3000];
-          const s=sides[Math.floor(seededRand(nowSec*7)*sides.length)];
-          const a=stakes[Math.floor(seededRand(nowSec*11)*stakes.length)];
-          const n=BOT_NAMES[Math.floor(seededRand(nowSec*17)*BOT_NAMES.length)];
-          addLiveBet(s, a, n, false, true);
-        }
-      } else if(dtOpen){
-        mega.classList.add('hidden');
-        if(lastTickSec!==nowSec && seededRand(nowSec*19)>0.58){
-          lastTickSec=nowSec;
-          const sides=['DRAGON','TIGER','TIE'], stakes=[100,500,1000,3000];
-          addLiveBet(sides[Math.floor(seededRand(nowSec*3)*3)], stakes[Math.floor(seededRand(nowSec*5)*4)], BOT_NAMES[Math.floor(seededRand(nowSec*23)*BOT_NAMES.length)], false, true);
-        }
-      } else if(dtRevealed!==dtRnd){
-        dtRevealed=dtRnd; revealDT(dtRnd);
+      } else if(!isBetting && elapsed<1.8){
+        dtMega.className='mega-banner closed';
+        dtMega.textContent='BET CLOSE';
+        dtMega.classList.remove('hidden');
+        if(dtRevealed!==roundId){ dtRevealed=roundId; revealDT(roundId); }
+      } else if(!isBetting){
+        if(dtRevealed!==roundId){ dtRevealed=roundId; revealDT(roundId); }
+      } else {
+        dtMega.classList.add('hidden');
+      }
+
+      if(isBetting && lastTickSec!==nowSec && seededRand(nowSec*19)>0.55){
+        lastTickSec=nowSec;
+        const sides=['DRAGON','TIGER','TIE'], stakes=[100,500,1000,3000];
+        addLiveBet(sides[Math.floor(seededRand(nowSec*3)*3)], stakes[Math.floor(seededRand(nowSec*5)*4)], BOT_NAMES[Math.floor(seededRand(nowSec*23)*BOT_NAMES.length)], false, true);
       }
     }, 75);
 
