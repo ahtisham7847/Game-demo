@@ -3,664 +3,593 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arcade Hub Pro — Animated Virtual Coins</title>
+  <title>APEX ARCADE — Live Hub & Animated Games</title>
   <style>
     :root {
-      --bg: #070a12;
-      --panel: rgba(17, 24, 39, 0.86);
-      --panel-2: #162033;
-      --text: #f1f5ff;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #a855f7;
+      --bg: #050811;
+      --surface: #0d1424;
+      --surface-2: #152038;
+      --text: #f3f7ff;
+      --muted: #8fa3c7;
+      --cyan: #22d3ee;
+      --violet: #a855f7;
+      --gold: #fbbf24;
       --ok: #22c55e;
       --bad: #ef4444;
-      --warn: #f59e0b;
-      --gold: #fbbf24;
-      --border: rgba(255,255,255,0.12);
+      --line: rgba(255,255,255,0.11);
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      margin: 0; min-height: 100vh; color: var(--text);
+      margin: 0; color: var(--text); min-height: 100vh; padding-bottom: 76px;
       background:
-        radial-gradient(circle at 15% 10%, rgba(56,189,248,0.16), transparent 35%),
-        radial-gradient(circle at 85% 15%, rgba(168,85,247,0.16), transparent 40%),
+        radial-gradient(circle at 12% 8%, rgba(34,211,238,0.18), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(168,85,247,0.2), transparent 40%),
         var(--bg);
     }
-    header {
-      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
-      padding: 13px 18px; backdrop-filter: blur(12px); background: rgba(10,15,26,0.82);
-      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 30;
+    .topbar {
+      position: sticky; top: 0; z-index: 40; display: flex; flex-wrap: wrap; gap: 10px;
+      justify-content: space-between; align-items: center; padding: 12px 18px;
+      background: rgba(7,11,20,0.86); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line);
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.4px; }
-    .logo-dot {
-      width: 12px; height: 12px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      box-shadow: 0 0 14px var(--accent);
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: 0.6px; }
+    .pulse-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--ok);
+      box-shadow: 0 0 0 0 rgba(34,197,94,0.7); animation: pulse 1.8s infinite;
     }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(34,197,94,0.7); }
+      70% { box-shadow: 0 0 0 11px rgba(34,197,94,0); }
+      100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .pill {
-      background: var(--panel-2); border: 1px solid var(--border);
+      background: var(--surface-2); border: 1px solid var(--line);
       padding: 6px 12px; border-radius: 999px; font-size: 13px;
     }
-    .coins-pill { border-color: rgba(251,191,36,0.45); color: var(--gold); font-weight: 700; }
+    .gold-pill { color: var(--gold); border-color: rgba(251,191,36,0.45); font-weight: 800; }
     button {
-      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-      padding: 9px 14px; border-radius: 11px; cursor: pointer; font-weight: 700;
-      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--line);
+      padding: 9px 14px; border-radius: 12px; cursor: pointer; font-weight: 700;
+      transition: transform 0.14s ease, border-color 0.14s ease;
     }
-    button:hover { transform: translateY(-1px); border-color: var(--accent); }
-    button:active { transform: translateY(1px) scale(0.98); }
-    button.primary {
-      background: linear-gradient(135deg, var(--accent), #0284c7);
-      color: #041019; border: none; box-shadow: 0 6px 20px rgba(56,189,248,0.28);
-    }
-    button.gold {
-      background: linear-gradient(135deg, #fbbf24, #d97706);
-      color: #150d00; border: none;
-    }
-    button.active { outline: 2px solid var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,0.18); }
+    button:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--cyan); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: linear-gradient(135deg, var(--cyan), #0284c7); color: #041019; border: none; }
+    button.gold { background: linear-gradient(135deg, var(--gold), #d97706); color: #191000; border: none; }
+    button.danger { background: linear-gradient(135deg, #f43f5e, #be123c); border: none; }
+    button.active { outline: 2px solid var(--cyan); }
     input, select {
-      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-      padding: 9px 12px; border-radius: 10px; min-width: 185px; outline: none;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--line);
+      padding: 9px 12px; border-radius: 11px; min-width: 180px; outline: none;
     }
-    input:focus { border-color: var(--accent); }
-    .wrap { max-width: 1080px; margin: 18px auto; padding: 0 14px; }
+    .wrap { max-width: 1120px; margin: 16px auto; padding: 0 14px; }
     .card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
-      padding: 18px; margin-bottom: 14px; box-shadow: 0 14px 36px rgba(0,0,0,0.32);
+      background: rgba(13,20,36,0.9); border: 1px solid var(--line); border-radius: 20px;
+      padding: 18px; margin-bottom: 14px; box-shadow: 0 16px 40px rgba(0,0,0,0.35);
     }
-    .auth-box { max-width: 430px; margin: 36px auto; }
+    .hero {
+      display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; align-items: center;
+      background: linear-gradient(125deg, rgba(34,211,238,0.16), rgba(168,85,247,0.18));
+      border: 1px solid rgba(255,255,255,0.15); border-radius: 18px; padding: 18px; margin-bottom: 14px;
+    }
+    @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } }
+    .lobby-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .game-tile {
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px; padding: 14px;
+      cursor: pointer; transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .game-tile:hover { transform: translateY(-3px); border-color: var(--cyan); }
 
-    /* Dragon Tiger 3D Cards */
-    .arena-dt {
-      display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center;
-      background: radial-gradient(circle at center, rgba(34,197,94,0.16), rgba(8,15,24,0.92));
-      border: 1px solid rgba(34,197,94,0.25); border-radius: 16px; padding: 22px; margin: 12px 0;
+    /* Dragon Tiger */
+    .dt-table {
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center;
+      padding: 20px; border-radius: 18px; margin: 12px 0;
+      background: radial-gradient(circle at center, rgba(16,185,129,0.22), rgba(5,12,20,0.96));
+      border: 1px solid rgba(16,185,129,0.35);
     }
-    .card-slot { display: flex; flex-direction: column; align-items: center; gap: 8px; perspective: 900px; }
+    .flip-wrap { perspective: 900px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .flip-card {
-      width: 112px; height: 158px; position: relative; transform-style: preserve-3d;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      width: 108px; height: 152px; position: relative; transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1);
     }
     .flip-card.flipped { transform: rotateY(180deg); }
     .face {
       position: absolute; inset: 0; backface-visibility: hidden; border-radius: 14px;
-      display: flex; flex-direction: column; justify-content: center; align-items: center;
-      border: 2px solid rgba(255,255,255,0.18); font-weight: 800;
+      display: flex; align-items: center; justify-content: center; font-weight: 900;
+      border: 2px solid rgba(255,255,255,0.2);
     }
-    .face.back {
-      background: repeating-linear-gradient(45deg, #1e293b, #1e293b 8px, #0f172a 8px, #0f172a 16px);
-      color: var(--gold); font-size: 24px;
-    }
-    .face.front {
-      transform: rotateY(180deg);
-      background: linear-gradient(160deg, #fff, #e2e8f0); color: #0f172a;
-    }
+    .face.back { background: repeating-linear-gradient(45deg, #1e293b, #1e293b 8px, #0f172a 8px, #0f172a 16px); color: var(--gold); font-size: 26px; }
+    .face.front { transform: rotateY(180deg); background: #f8fafc; color: #0f172a; font-size: 28px; }
     .face.front.red { color: #dc2626; }
-    .vs-badge {
-      font-weight: 900; font-size: 20px; padding: 10px 14px; border-radius: 999px;
-      background: rgba(255,255,255,0.08); border: 1px solid var(--border);
-    }
+    .hist-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .h-d { background: rgba(251,191,36,0.2); color: var(--gold); padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .h-t { background: rgba(34,211,238,0.2); color: var(--cyan); padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; }
 
-    /* Aviator Stage */
-    .aviator-stage {
-      position: relative; height: 250px; border-radius: 16px; overflow: hidden;
-      background: linear-gradient(180deg, #071022 0%, #0d1b36 100%);
-      border: 1px solid var(--border); margin: 12px 0;
-    }
-    .aviator-stage canvas { width: 100%; height: 100%; display: block; }
-    .aviator-hud {
-      position: absolute; top: 14px; left: 16px; right: 16px;
-      display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none;
-    }
-    .mult-big { font-size: 46px; font-weight: 900; color: var(--accent); text-shadow: 0 0 24px rgba(56,189,248,0.45); }
-    .mult-big.crashed { color: var(--bad); text-shadow: 0 0 24px rgba(239,68,68,0.55); animation: shake 0.35s ease; }
-    @keyframes shake {
-      0%,100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); }
-    }
+    /* Aviator */
+    .av-box { position: relative; height: 260px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #060d1b; margin: 12px 0; }
+    .av-box canvas { width: 100%; height: 100%; display: block; }
+    .av-overlay { position: absolute; inset: 14px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+    .av-mult { font-size: 48px; font-weight: 900; color: var(--cyan); }
+    .av-mult.boom { color: var(--bad); animation: shake 0.35s ease; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
 
-    /* Pool Canvas */
-    .pool-canvas {
-      width: 100%; border-radius: 16px; border: 8px solid #3b2314;
-      box-shadow: inset 0 0 36px rgba(0,0,0,0.65), 0 12px 28px rgba(0,0,0,0.45);
-      display: block; background: #0b4630;
+    /* 8 Ball Pool */
+    .pool-frame {
+      position: relative; border-radius: 22px; padding: 14px;
+      background: linear-gradient(145deg, #4b2c18, #28150b);
+      box-shadow: 0 18px 42px rgba(0,0,0,0.55);
     }
+    .pool-canvas { width: 100%; border-radius: 14px; display: block; background: #0a5237; touch-action: none; cursor: crosshair; }
 
-    /* Toast */
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      display: flex; justify-content: space-around; padding: 8px 10px;
+      background: rgba(7,11,20,0.92); backdrop-filter: blur(14px); border-top: 1px solid var(--line);
+    }
+    .bottom-nav button { flex: 1; max-width: 180px; border-radius: 12px; padding: 8px; font-size: 12px; }
+
     .toast {
-      position: fixed; bottom: 20px; right: 20px; z-index: 50;
-      padding: 12px 18px; border-radius: 12px; font-weight: 700; font-size: 14px;
-      background: #111827; border: 1px solid var(--border); box-shadow: 0 12px 30px rgba(0,0,0,0.5);
-      opacity: 0; transform: translateY(14px); transition: all 0.25s ease; pointer-events: none;
+      position: fixed; bottom: 78px; right: 18px; z-index: 60; padding: 11px 16px;
+      border-radius: 12px; font-weight: 800; background: #0f172a; border: 1px solid var(--line);
+      opacity: 0; transform: translateY(10px); transition: all 0.22s ease; pointer-events: none;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
     .toast.win { border-color: var(--ok); color: #86efac; }
     .toast.loss { border-color: var(--bad); color: #fca5a5; }
-
-    .log { background: #060911; border: 1px solid var(--border); border-radius: 12px; padding: 10px; max-height: 165px; overflow: auto; font-size: 13px; color: var(--muted); }
+    .log { background: #050810; border: 1px solid var(--line); border-radius: 12px; padding: 10px; max-height: 150px; overflow: auto; font-size: 12px; color: var(--muted); }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: left; }
-    .ok { color: var(--ok); } .bad { color: var(--bad); } .warn { color: var(--warn); }
-    .hidden { display: none; }
+    th, td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; }
+    .ok{color:var(--ok)} .bad{color:var(--bad)} .warn{color:var(--gold)} .hidden{display:none}
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand"><span class="logo-dot"></span>ARCADE HUB PRO <span class="pill" id="clockView">00s</span></div>
+  <header class="topbar">
+    <div class="brand"><span class="pulse-dot"></span>APEX ARCADE <span class="pill" id="clockPill">30s</span></div>
     <div class="row" style="margin:0;">
-      <span class="pill hidden" id="userBadge">User: —</span>
-      <span class="pill coins-pill hidden" id="balBadge">0 Coins</span>
-      <button id="tabGame" class="hidden" onclick="switchTab('game')">Games</button>
-      <button id="tabAdmin" onclick="switchTab('admin')">Admin</button>
+      <span class="pill hidden" id="phonePill">—</span>
+      <span class="pill gold-pill hidden" id="coinPill">0 Coins</span>
       <button id="logoutBtn" class="hidden" onclick="logoutUser()">Logout</button>
     </div>
   </header>
 
   <div class="wrap">
     <!-- AUTH -->
-    <div id="viewAuth" class="card auth-box">
+    <div id="viewAuth" class="card" style="max-width:430px;margin:34px auto;">
       <div class="row">
-        <button id="modeLogin" class="active" onclick="setAuthMode('login')">Login</button>
-        <button id="modeSignup" onclick="setAuthMode('signup')">Sign Up</button>
+        <button id="mLogin" class="active" onclick="setAuthMode('login')">Login</button>
+        <button id="mSignup" onclick="setAuthMode('signup')">Sign Up</button>
       </div>
-      <h3 id="authTitle" style="margin:4px 0 12px;">Login with Phone & Password</h3>
-      <div class="row"><input id="authPhone" type="tel" placeholder="Phone (e.g. 03001234567)" /></div>
-      <div class="row"><input id="authPass" type="password" placeholder="Password (min 6 chars)" /></div>
-      <div class="row"><button class="primary" onclick="submitAuth()">Enter Hub</button></div>
-      <div id="authMsg" class="bad" style="font-size:13px;"></div>
+      <h3 id="authHeading" style="margin:6px 0 12px;">Phone & Password Login</h3>
+      <div class="row"><input id="phoneInp" type="tel" placeholder="Phone (e.g. 03001234567)" /></div>
+      <div class="row"><input id="passInp" type="password" placeholder="Password (min 6 chars)" /></div>
+      <div class="row"><button class="primary" onclick="submitAuth()">Continue</button></div>
+      <div id="authErr" class="bad" style="font-size:13px;"></div>
     </div>
 
-    <!-- GAMES -->
-    <div id="viewGame" class="hidden">
-      <div class="card">
-        <div class="row">
-          <button id="g-dt" class="active" onclick="selectGame('dt')">Dragon Tiger</button>
-          <button id="g-av" onclick="selectGame('av')">Aviator</button>
-          <button id="g-pool" onclick="selectGame('pool')">8 Ball Pool (Bot)</button>
+    <!-- DASHBOARD / LOBBY -->
+    <div id="viewLobby" class="hidden">
+      <div class="hero">
+        <div>
+          <span class="pill" style="color:var(--cyan);">LIVE TABLES RUNNING 24/7</span>
+          <h2 style="margin:10px 0 6px;">Play or Watch — Live Arcade Hub</h2>
+          <p style="margin:0;color:var(--muted);font-size:14px;">Dragon Tiger aur Aviator continuous loop mein chalte hain; 8 Ball Pool mein drag-to-aim cue aur bot match hai.</p>
         </div>
+        <div class="row" style="justify-content:flex-end;">
+          <span class="pill" id="cycleBadge">Tier 100 Cycle: 1/10</span>
+        </div>
+      </div>
+
+      <div class="card">
         <div class="row">
           <span style="color:var(--muted);font-size:13px;">Stake Tier:</span>
-          <button class="tier-btn active" data-tier="100" onclick="selectTier(100)">100</button>
-          <button class="tier-btn" data-tier="500" onclick="selectTier(500)">500</button>
-          <button class="tier-btn" data-tier="1000" onclick="selectTier(1000)">1000</button>
-          <button class="tier-btn" data-tier="3000" onclick="selectTier(3000)">3000</button>
-          <span class="pill" id="cycleInfo">Cycle Step: 1 / 10</span>
+          <button class="tier-btn active" data-t="100" onclick="pickTier(100)">100</button>
+          <button class="tier-btn" data-t="500" onclick="pickTier(500)">500</button>
+          <button class="tier-btn" data-t="1000" onclick="pickTier(1000)">1000</button>
+          <button class="tier-btn" data-t="3000" onclick="pickTier(3000)">3000</button>
         </div>
       </div>
 
-      <!-- DRAGON TIGER -->
-      <div id="panel-dt" class="card">
-        <div class="row" style="justify-content:space-between;">
-          <h3 style="margin:0;">Dragon Tiger Arena</h3>
-          <span class="pill" id="dtBanner">Ready for Stake</span>
+      <div class="lobby-grid">
+        <div class="game-tile" onclick="goTab('dt')">
+          <div class="row" style="justify-content:space-between;"><strong>Dragon Tiger</strong><span class="pill" id="tileDt">—</span></div>
+          <p style="color:var(--muted);font-size:13px;">Auto-flipping live table + instant bet.</p>
         </div>
-        <div class="arena-dt">
-          <div class="card-slot">
-            <div class="flip-card" id="dragonCard">
-              <div class="face back">?</div>
-              <div class="face front" id="dragonFront"><span>A♠</span></div>
-            </div>
-            <strong>DRAGON</strong>
+        <div class="game-tile" onclick="goTab('av')">
+          <div class="row" style="justify-content:space-between;"><strong>Aviator</strong><span class="pill" id="tileAv">1.00x</span></div>
+          <p style="color:var(--muted);font-size:13px;">30s live flight + cash-out control.</p>
+        </div>
+        <div class="game-tile" onclick="goTab('pool')">
+          <div class="row" style="justify-content:space-between;"><strong>8 Ball Pool</strong><span class="pill" style="color:var(--gold);">VS BOT</span></div>
+          <p style="color:var(--muted);font-size:13px;">Drag cue stick to aim & break.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- DRAGON TIGER -->
+    <div id="viewDt" class="card hidden">
+      <div class="row" style="justify-content:space-between;">
+        <h3 style="margin:0;">Dragon Tiger (Continuous Live Table)</h3>
+        <div class="hist-pills" id="dtHist"></div>
+      </div>
+      <div class="dt-table">
+        <div class="flip-wrap">
+          <div class="flip-card" id="cDragon"><div class="face back">?</div><div class="face front" id="fDragon">A♠</div></div>
+          <strong>DRAGON</strong>
+        </div>
+        <div class="pill" style="font-weight:900;">VS</div>
+        <div class="flip-wrap">
+          <div class="flip-card" id="cTiger"><div class="face back">?</div><div class="face front red" id="fTiger">K♥</div></div>
+          <strong>TIGER</strong>
+        </div>
+      </div>
+      <div class="row">
+        <button class="gold" id="betDragonBtn" onclick="betDT('DRAGON')">Bet DRAGON (Current Tier)</button>
+        <button class="primary" id="betTigerBtn" onclick="betDT('TIGER')">Bet TIGER (Current Tier)</button>
+        <span class="pill" id="dtBetState">Watching Table</span>
+      </div>
+    </div>
+
+    <!-- AVIATOR -->
+    <div id="viewAv" class="card hidden">
+      <div class="row" style="justify-content:space-between;">
+        <h3 style="margin:0;">Aviator (30s Always-On Flight)</h3>
+        <span class="pill" id="avPhasePill">Flight Active</span>
+      </div>
+      <div class="av-box">
+        <canvas id="avCanvas" width="1020" height="260"></canvas>
+        <div class="av-overlay">
+          <div>
+            <div class="av-mult" id="avMultText">1.00x</div>
+            <span class="pill" id="avSubPill">Shared Round</span>
           </div>
-          <div class="vs-badge">VS</div>
-          <div class="card-slot">
-            <div class="flip-card" id="tigerCard">
-              <div class="face back">?</div>
-              <div class="face front red" id="tigerFront"><span>K♥</span></div>
-            </div>
-            <strong>TIGER</strong>
-          </div>
-        </div>
-        <div class="row">
-          <button class="gold" onclick="playDragonTiger('DRAGON')">Bet DRAGON</button>
-          <button class="primary" onclick="playDragonTiger('TIGER')">Bet TIGER</button>
+          <span class="pill" id="avStakePill">No Stake</span>
         </div>
       </div>
-
-      <!-- AVIATOR -->
-      <div id="panel-av" class="card hidden">
-        <div class="row" style="justify-content:space-between;">
-          <h3 style="margin:0;">Aviator Flight Deck (30s Sync)</h3>
-          <span class="pill" id="avStatus">Waiting...</span>
-        </div>
-        <div class="aviator-stage">
-          <canvas id="avCanvas" width="980" height="250"></canvas>
-          <div class="aviator-hud">
-            <div>
-              <div id="avMult" class="mult-big">1.00x</div>
-              <div id="avSub" class="pill">Shared Flight Curve</div>
-            </div>
-            <div class="pill" id="avStakeBadge">No Active Stake</div>
-          </div>
-        </div>
-        <div class="row">
-          <button class="primary" onclick="placeAviatorStake()">Lock Stake & Launch</button>
-        </div>
+      <div class="row">
+        <button class="primary" id="avLockBtn" onclick="avLockStake()">Place Stake</button>
+        <button class="gold" id="avCashBtn" disabled onclick="avCashOut()">Cash Out</button>
       </div>
+    </div>
 
-      <!-- 8 BALL POOL -->
-      <div id="panel-pool" class="card hidden">
-        <div class="row" style="justify-content:space-between;">
-          <h3 style="margin:0;">8 Ball Pool vs Bot ("Player_9482")</h3>
-          <span class="pill" id="poolStatus">Select Tier & Start Match</span>
-        </div>
-        <canvas id="poolCanvas" class="pool-canvas" width="980" height="440"></canvas>
-        <div class="row" style="margin-top:12px;">
-          <button class="primary" onclick="startPoolMatch()">Start Match</button>
-          <button class="gold" onclick="animatePoolShot()">Break / Shoot Cue</button>
-        </div>
+    <!-- 8 BALL POOL -->
+    <div id="viewPool" class="card hidden">
+      <div class="row" style="justify-content:space-between;">
+        <h3 style="margin:0;">8 Ball Pool vs Bot ("Pro_Bot_88")</h3>
+        <span class="pill" id="poolPill">Drag cue on table to aim</span>
       </div>
-
-      <div class="card">
-        <h3 style="margin-top:0;">Live Match Log</h3>
-        <div id="log" class="log"></div>
+      <div class="pool-frame">
+        <canvas id="poolCanvas" class="pool-canvas" width="1020" height="460"></canvas>
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="primary" onclick="poolStart()">Start Match (Lock Tier)</button>
+        <button class="gold" onclick="poolShoot()">Strike Cue</button>
       </div>
     </div>
 
     <!-- ADMIN -->
     <div id="viewAdmin" class="card hidden">
-      <h3 style="margin-top:0;">Admin Panel (Demo Controls)</h3>
-      <div id="adminLock" class="row">
-        <input id="adminPin" type="password" placeholder="Admin PIN (demo: 1234)" />
-        <button class="primary" onclick="unlockAdmin()">Unlock</button>
+      <h3 style="margin-top:0;">Admin Panel (Demo)</h3>
+      <div id="admLock" class="row">
+        <input id="admPin" type="password" placeholder="PIN (demo: 1234)" />
+        <button class="primary" onclick="admUnlock()">Unlock</button>
       </div>
-      <div id="adminBody" class="hidden">
+      <div id="admPanel" class="hidden">
         <div class="row">
-          <input id="targetPhone" placeholder="User Phone" />
-          <input id="targetCoins" type="number" placeholder="Coin Amount" />
-          <button onclick="adminSetBalance()">Set Balance</button>
-          <button onclick="adminAddBalance()">+ Add Coins</button>
-          <button onclick="adminResetCycles()">Reset Cycles</button>
-          <button onclick="adminToggleBlock()">Block / Unblock</button>
+          <input id="admPhone" placeholder="Phone" />
+          <input id="admCoins" type="number" placeholder="Coins" />
+          <button onclick="admSetCoins()">Set Balance</button>
+          <button onclick="admResetCycle()">Reset Cycles</button>
+          <button onclick="admBlock()">Block/Unblock</button>
         </div>
         <div style="overflow:auto;">
-          <table>
-            <thead><tr><th>Phone</th><th>Coins</th><th>Cycles (100/500/1000/3000)</th><th>Status</th></tr></thead>
-            <tbody id="usersTable"></tbody>
-          </table>
+          <table><thead><tr><th>Phone</th><th>Coins</th><th>Cycles</th><th>Status</th></tr></thead><tbody id="admRows"></tbody></table>
         </div>
       </div>
     </div>
+
+    <div id="logCard" class="card hidden">
+      <h4 style="margin:0 0 8px;">Live Activity</h4>
+      <div id="logBox" class="log"></div>
+    </div>
   </div>
+
+  <nav class="bottom-nav">
+    <button onclick="goTab('lobby')">Lobby</button>
+    <button onclick="goTab('dt')">Dragon Tiger</button>
+    <button onclick="goTab('av')">Aviator</button>
+    <button onclick="goTab('pool')">8 Ball Pool</button>
+    <button onclick="goTab('admin')">Admin</button>
+  </nav>
 
   <div id="toast" class="toast"></div>
 
   <script>
-    const CYCLE = [0, 1, 0, 0, 1, 0, 1, 0, 0, 1];
-    const DB_KEY = 'arcade_pro_users_v1';
-    const SES_KEY = 'arcade_pro_session_v1';
-
-    let authMode = 'login';
-    let selectedGame = 'dt';
-    let selectedTier = 100;
-    let adminUnlocked = false;
-    let busyAnim = false;
-    let avLockedRound = -1;
+    const CYCLE = [0,1,0,0,1,0,1,0,0,1];
+    const DB_KEY = 'apex_users_v1';
+    const SES_KEY = 'apex_session_v1';
+    let authMode = 'login', tier = 100, tab = 'lobby', admOpen = false;
+    let dtHistory = ['D','T','D','D','T'], dtPendingBet = null, dtLastRound = -1;
+    let avRound = -1, avStake = 0, avCashed = false, avBoomAt = 0;
+    let poolActive = false, poolAimX = 760, poolAimY = 230, draggingAim = false, poolAnim = false;
+    let cue = { x:240, y:230, vx:0, vy:0 };
+    let balls = [];
 
     const loadDB = () => JSON.parse(localStorage.getItem(DB_KEY) || '{}');
-    const saveDB = (db) => localStorage.setItem(DB_KEY, JSON.stringify(db));
-    const normPhone = (p) => (p || '').replace(/[^\d+]/g, '').trim();
+    const saveDB = (d) => localStorage.setItem(DB_KEY, JSON.stringify(d));
+    const norm = (p) => (p || '').replace(/[^\d+]/g, '').trim();
+    const me = () => { const p = localStorage.getItem(SES_KEY); return p ? (loadDB()[p] || null) : null; };
 
-    async function hashPass(password) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    async function hashPass(pw) {
+      const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw));
+      return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2,'0')).join('');
     }
-
-    function showToast(msg, type = '') {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.className = `toast show ${type}`;
-      clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.className = 'toast', 2400);
+    function toast(msg, cls='') {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.className = `toast show ${cls}`;
+      clearTimeout(el._t); el._t = setTimeout(() => el.className='toast', 2200);
     }
-
-    function logMsg(msg, cls = '') {
-      const el = document.getElementById('log');
+    function log(msg, cls='') {
+      const el = document.getElementById('logBox');
       el.innerHTML = `<div class="${cls}">[${new Date().toLocaleTimeString()}] ${msg}</div>` + el.innerHTML;
     }
-
-    function setAuthMode(mode) {
-      authMode = mode;
-      document.getElementById('modeLogin').classList.toggle('active', mode === 'login');
-      document.getElementById('modeSignup').classList.toggle('active', mode === 'signup');
-      document.getElementById('authTitle').textContent = mode === 'login' ? 'Login with Phone & Password' : 'Create Account';
-      document.getElementById('authMsg').textContent = '';
+    function setAuthMode(m) {
+      authMode = m;
+      document.getElementById('mLogin').classList.toggle('active', m==='login');
+      document.getElementById('mSignup').classList.toggle('active', m==='signup');
+      document.getElementById('authHeading').textContent = m==='login' ? 'Phone & Password Login' : 'Create Account';
     }
-
     async function submitAuth() {
-      const phone = normPhone(document.getElementById('authPhone').value);
-      const pass = document.getElementById('authPass').value;
-      const msg = document.getElementById('authMsg');
-      if (!/^\+?\d{10,15}$/.test(phone)) return (msg.textContent = 'Valid phone number enter karein.');
-      if (pass.length < 6) return (msg.textContent = 'Password kam se kam 6 chars ka ho.');
-
-      const db = loadDB();
-      const passHash = await hashPass(pass);
-      if (authMode === 'signup') {
-        if (db[phone]) return (msg.textContent = 'Number already registered.');
-        db[phone] = { phone, passHash, balance: 2000, blocked: false, indices: { 100:0, 500:0, 1000:0, 3000:0 } };
-        saveDB(db);
-        localStorage.setItem(SES_KEY, phone);
-        renderApp();
-        showToast('Account created! +2000 virtual coins', 'win');
+      const phone = norm(document.getElementById('phoneInp').value);
+      const pass = document.getElementById('passInp').value;
+      const err = document.getElementById('authErr');
+      if (!/^\+?\d{10,15}$/.test(phone)) return (err.textContent='Valid phone number dein.');
+      if (pass.length < 6) return (err.textContent='Password min 6 chars.');
+      const db = loadDB(), h = await hashPass(pass);
+      if (authMode==='signup') {
+        if (db[phone]) return (err.textContent='Already registered.');
+        db[phone] = { phone, h, balance: 2500, blocked: false, indices: {100:0,500:0,1000:0,3000:0} };
+        saveDB(db); localStorage.setItem(SES_KEY, phone); toast('Welcome! +2500 coins','win');
       } else {
         const u = db[phone];
-        if (!u || u.passHash !== passHash) return (msg.textContent = 'Phone ya password ghalat hai.');
-        if (u.blocked) return (msg.textContent = 'Account blocked by admin.');
-        localStorage.setItem(SES_KEY, phone);
-        renderApp();
-        showToast('Welcome back!');
+        if (!u || u.h !== h) return (err.textContent='Wrong phone or password.');
+        if (u.blocked) return (err.textContent='Blocked by admin.');
+        localStorage.setItem(SES_KEY, phone); toast('Logged in!','win');
       }
+      err.textContent=''; syncHeader(); goTab('lobby');
     }
+    function logoutUser() { localStorage.removeItem(SES_KEY); syncHeader(); goTab('auth'); }
 
-    function logoutUser() { localStorage.removeItem(SES_KEY); renderApp(); }
-    const currentUser = () => {
-      const p = localStorage.getItem(SES_KEY);
-      return p ? (loadDB()[p] || null) : null;
-    };
-
-    function switchTab(tab) {
-      const u = currentUser();
-      document.getElementById('viewAuth').classList.toggle('hidden', !!u || tab === 'admin');
-      document.getElementById('viewGame').classList.toggle('hidden', !u || tab !== 'game');
-      document.getElementById('viewAdmin').classList.toggle('hidden', tab !== 'admin');
-      if (tab === 'admin') renderUsersTable();
-    }
-
-    function selectGame(g) {
-      selectedGame = g;
-      ['dt','av','pool'].forEach(id => {
-        document.getElementById('g-' + id).classList.toggle('active', id === g);
-        document.getElementById('panel-' + id).classList.toggle('hidden', id !== g);
+    function goTab(next) {
+      if (!me() && next !== 'auth' && next !== 'admin') next = 'auth';
+      tab = next;
+      ['auth','lobby','dt','av','pool','admin'].forEach(id => {
+        document.getElementById('view'+id[0].toUpperCase()+id.slice(1)).classList.toggle('hidden', id !== next);
       });
+      document.getElementById('logCard').classList.toggle('hidden', !me() || next==='auth');
+      if (next==='admin') admRender();
+    }
+    function pickTier(t) {
+      tier = t;
+      document.querySelectorAll('.tier-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.t)===t));
+      syncHeader();
+    }
+    function consumeCycle(phone, t) {
+      const db = loadDB(), u = db[phone];
+      const idx = u.indices[t] || 0;
+      const win = CYCLE[idx % CYCLE.length] === 1;
+      u.indices[t] = (idx + 1) % CYCLE.length;
+      return { db, u, win };
     }
 
-    function selectTier(t) {
-      selectedTier = t;
-      document.querySelectorAll('.tier-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.tier) === t));
-      renderApp();
-    }
-
-    function settleTierStake(gameLabel) {
-      const u = currentUser();
-      if (!u) return null;
-      const db = loadDB();
-      const rec = db[u.phone];
-      if (rec.blocked) { showToast('Blocked by admin', 'loss'); return null; }
-      if (rec.balance < selectedTier) { showToast('Insufficient coins', 'loss'); return null; }
-      rec.balance -= selectedTier;
-      const step = rec.indices[selectedTier] || 0;
-      const isWin = CYCLE[step % CYCLE.length] === 1;
-      rec.indices[selectedTier] = (step + 1) % CYCLE.length;
-      if (isWin) {
-        rec.balance += selectedTier * 2;
-        logMsg(`${gameLabel} — Tier ${selectedTier}: WIN (+${selectedTier * 2})`, 'ok');
-        showToast(`WIN! +${selectedTier * 2} coins`, 'win');
-      } else {
-        logMsg(`${gameLabel} — Tier ${selectedTier}: LOSS (-${selectedTier})`, 'bad');
-        showToast(`LOSS -${selectedTier} coins`, 'loss');
-      }
-      saveDB(db);
-      renderApp();
-      return isWin;
-    }
-
-    // DRAGON TIGER 3D FLIP
+    // DRAGON TIGER CONTINUOUS LOOP (every 8s)
     const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
-    function randomCard(isRed) {
-      const r = RANKS[Math.floor(Math.random() * RANKS.length)];
-      const s = isRed ? (Math.random() > 0.5 ? '♥' : '♦') : (Math.random() > 0.5 ? '♠' : '♣');
-      return { text: r + s, isRed };
-    }
-    function playDragonTiger(pick) {
-      if (busyAnim) return;
-      const dEl = document.getElementById('dragonCard');
-      const tEl = document.getElementById('tigerCard');
-      dEl.classList.remove('flipped'); tEl.classList.remove('flipped');
-      busyAnim = true;
-
+    function runDtRound(roundId) {
+      dtLastRound = roundId;
+      const cD = document.getElementById('cDragon'), cT = document.getElementById('cTiger');
+      cD.classList.remove('flipped'); cT.classList.remove('flipped');
       setTimeout(() => {
-        const win = settleTierStake(`Dragon Tiger (${pick})`);
-        if (win === null) { busyAnim = false; return; }
-        const dCard = randomCard(false);
-        const tCard = randomCard(true);
-        const df = document.getElementById('dragonFront');
-        const tf = document.getElementById('tigerFront');
-        df.textContent = dCard.text; tf.textContent = tCard.text;
-        dEl.classList.add('flipped');
-        setTimeout(() => tEl.classList.add('flipped'), 140);
-        document.getElementById('dtBanner').textContent = win ? `${pick} Won` : `Opposite Won`;
-        busyAnim = false;
-      }, 220);
-    }
+        const dWin = (roundId % 2 === 0);
+        const rD = RANKS[(roundId*3)%13], rT = RANKS[(roundId*5+2)%13];
+        document.getElementById('fDragon').textContent = rD + '♠';
+        document.getElementById('fTiger').textContent = rT + '♥';
+        cD.classList.add('flipped'); setTimeout(()=>cT.classList.add('flipped'), 120);
+        dtHistory = [dWin?'D':'T', ...dtHistory.slice(0,9)];
+        document.getElementById('tileDt').textContent = dWin?'DRAGON':'TIGER';
+        document.getElementById('dtHist').innerHTML = dtHistory.map(x=>`<span class="${x==='D'?'h-d':'h-t'}">${x}</span>`).join('');
 
-    // AVIATOR ANIMATED CURVE
-    const avCtx = document.getElementById('avCanvas').getContext('2d');
-    let avCrashedFlash = 0;
-
-    function drawAviatorFrame(progress, crashed) {
-      const w = 980, h = 250;
-      avCtx.clearRect(0, 0, w, h);
-      // subtle grid
-      avCtx.strokeStyle = 'rgba(255,255,255,0.06)';
-      for (let x = 0; x < w; x += 65) { avCtx.beginPath(); avCtx.moveTo(x,0); avCtx.lineTo(x,h); avCtx.stroke(); }
-      for (let y = 0; y < h; y += 50) { avCtx.beginPath(); avCtx.moveTo(0,y); avCtx.lineTo(w,y); avCtx.stroke(); }
-
-      const px = 60 + progress * (w - 150);
-      const py = h - 38 - Math.pow(progress, 1.35) * (h - 95);
-
-      // curve fill
-      avCtx.beginPath();
-      avCtx.moveTo(60, h - 20);
-      for (let i = 0; i <= 40; i++) {
-        const t = (i / 40) * progress;
-        const x = 60 + t * (w - 150);
-        const y = h - 38 - Math.pow(t, 1.35) * (h - 95);
-        avCtx.lineTo(x, y);
-      }
-      avCtx.lineTo(px, h - 20);
-      avCtx.closePath();
-      avCtx.fillStyle = crashed ? 'rgba(239,68,68,0.18)' : 'rgba(56,189,248,0.18)';
-      avCtx.fill();
-
-      // curve stroke
-      avCtx.beginPath();
-      avCtx.moveTo(60, h - 38);
-      for (let i = 0; i <= 40; i++) {
-        const t = (i / 40) * progress;
-        avCtx.lineTo(60 + t * (w - 150), h - 38 - Math.pow(t, 1.35) * (h - 95));
-      }
-      avCtx.strokeStyle = crashed ? '#ef4444' : '#38bdf8';
-      avCtx.lineWidth = 4;
-      avCtx.stroke();
-
-      // plane marker
-      avCtx.fillStyle = crashed ? '#ef4444' : '#fbbf24';
-      avCtx.beginPath(); avCtx.arc(px, py, crashed ? 15 : 9, 0, Math.PI * 2); avCtx.fill();
-    }
-
-    function placeAviatorStake() {
-      const roundId = Math.floor(Date.now() / 30000);
-      if (avLockedRound === roundId) return showToast('Stake already locked this round', 'loss');
-      avLockedRound = roundId;
-      document.getElementById('avStakeBadge').textContent = `Stake ${selectedTier} Locked`;
-      const win = settleTierStake('Aviator');
-      if (win === false) {
-        avCrashedFlash = 18;
-        document.getElementById('avMult').classList.add('crashed');
-        document.getElementById('avStatus').textContent = 'Crashed!';
-        setTimeout(() => document.getElementById('avMult').classList.remove('crashed'), 900);
-      } else if (win === true) {
-        document.getElementById('avStatus').textContent = 'Auto-Cashed 2.00x';
-      }
-    }
-
-    // 8 BALL POOL ANIMATION
-    const pCtx = document.getElementById('poolCanvas').getContext('2d');
-    let poolMatchActive = false;
-    let cueBall = { x: 220, y: 220, vx: 0, vy: 0 };
-    let rackBalls = [
-      { x: 690, y: 220, c: '#0f172a', vx: 0, vy: 0 },
-      { x: 718, y: 202, c: '#facc15', vx: 0, vy: 0 },
-      { x: 718, y: 238, c: '#ef4444', vx: 0, vy: 0 },
-      { x: 746, y: 184, c: '#38bdf8', vx: 0, vy: 0 },
-      { x: 746, y: 220, c: '#f97316', vx: 0, vy: 0 },
-      { x: 746, y: 256, c: '#a855f7', vx: 0, vy: 0 }
-    ];
-    let poolAnimId = null;
-
-    function resetPoolRack() {
-      cueBall = { x: 220, y: 220, vx: 0, vy: 0 };
-      rackBalls.forEach((b, i) => {
-        const cols = [0,1,1,2,2,2];
-        const rows = [0,-1,1,-2,0,2];
-        b.x = 690 + cols[i] * 28;
-        b.y = 220 + rows[i] * 18;
-        b.vx = 0; b.vy = 0;
-      });
-    }
-
-    function drawPoolScene(aimDeflect = false) {
-      const w = 980, h = 440;
-      pCtx.clearRect(0, 0, w, h);
-      pCtx.fillStyle = '#0b4630'; pCtx.fillRect(0, 0, w, h);
-      // pockets
-      [[28,28],[w/2,22],[w-28,28],[28,h-28],[w/2,h-22],[w-28,h-28]].forEach(([px,py]) => {
-        pCtx.fillStyle = '#071710'; pCtx.beginPath(); pCtx.arc(px,py,22,0,Math.PI*2); pCtx.fill();
-      });
-      // aim line
-      if (aimDeflect) {
-        pCtx.setLineDash([7,6]);
-        pCtx.strokeStyle = 'rgba(252,165,165,0.85)';
-        pCtx.beginPath(); pCtx.moveTo(cueBall.x, cueBall.y); pCtx.lineTo(560, 82); pCtx.stroke();
-        pCtx.setLineDash([]);
-      }
-      // balls
-      rackBalls.forEach(b => {
-        pCtx.fillStyle = b.c; pCtx.beginPath(); pCtx.arc(b.x,b.y,13,0,Math.PI*2); pCtx.fill();
-        pCtx.strokeStyle = 'rgba(255,255,255,0.35)'; pCtx.stroke();
-      });
-      pCtx.fillStyle = '#ffffff'; pCtx.beginPath(); pCtx.arc(cueBall.x,cueBall.y,13,0,Math.PI*2); pCtx.fill();
-    }
-    drawPoolScene(false);
-
-    function startPoolMatch() {
-      const u = currentUser();
-      if (!u || u.balance < selectedTier) return showToast('Insufficient coins', 'loss');
-      resetPoolRack();
-      poolMatchActive = true;
-      document.getElementById('poolStatus').textContent = `Active vs Player_9482 (${selectedTier} coins)`;
-      drawPoolScene(true);
-      showToast('Pool match started');
-    }
-
-    function animatePoolShot() {
-      if (!poolMatchActive || busyAnim) return showToast('Start match first', 'loss');
-      busyAnim = true;
-      const win = settleTierStake('8 Ball Pool vs Bot');
-      cueBall.vx = 18;
-      cueBall.vy = win ? 0.8 : -4.2;
-
-      const step = () => {
-        cueBall.x += cueBall.vx; cueBall.y += cueBall.vy;
-        cueBall.vx *= 0.96; cueBall.vy *= 0.96;
-        if (cueBall.x > 665 && Math.abs(cueBall.vx) > 2) {
-          rackBalls.forEach((b, idx) => {
-            b.vx = (win ? 11 : 4) + (idx % 3) * 2;
-            b.vy = (idx - 2.5) * (win ? 3.2 : 1.1);
-          });
-          cueBall.vx *= -0.35;
+        if (dtPendingBet && me()) {
+          const { side, stake } = dtPendingBet;
+          const { db, u, win } = consumeCycle(me().phone, stake);
+          if (win) { u.balance += stake * 2; log(`DT (${side}) Tier ${stake}: WIN +${stake*2}`,'ok'); toast(`DT WIN +${stake*2}`,'win'); }
+          else { log(`DT (${side}) Tier ${stake}: LOSS -${stake}`,'bad'); toast(`DT LOSS -${stake}`,'loss'); }
+          saveDB(db); syncHeader();
+          dtPendingBet = null;
+          document.getElementById('dtBetState').textContent = 'Watching Table';
         }
-        rackBalls.forEach(b => { b.x += b.vx; b.y += b.vy; b.vx *= 0.95; b.vy *= 0.95; });
-        drawPoolScene(false);
-        if (Math.abs(cueBall.vx) > 0.35 || Math.abs(cueBall.vy) > 0.35) {
-          poolAnimId = requestAnimationFrame(step);
-        } else {
-          poolMatchActive = false;
-          busyAnim = false;
-          document.getElementById('poolStatus').textContent = win ? 'You Won (Cycle)' : 'Cue Missed / Bot Cleared';
+      }, 280);
+    }
+    function betDT(side) {
+      const u = me(); if (!u || u.blocked) return;
+      if (dtPendingBet) return toast('Bet already active for this round','loss');
+      if (u.balance < tier) return toast('Insufficient coins','loss');
+      const db = loadDB(); db[u.phone].balance -= tier; saveDB(db); syncHeader();
+      dtPendingBet = { side, stake: tier };
+      document.getElementById('dtBetState').textContent = `Locked ${tier} on ${side}`;
+      toast(`Bet locked on ${side}`);
+    }
+
+    // AVIATOR 30s ALWAYS-ON LOOP
+    const avCtx = document.getElementById('avCanvas').getContext('2d');
+    function drawAviator(prog, boom) {
+      const w=1020, h=260; avCtx.clearRect(0,0,w,h);
+      avCtx.strokeStyle='rgba(255,255,255,0.06)';
+      for(let x=0;x<w;x+=70){avCtx.beginPath();avCtx.moveTo(x,0);avCtx.lineTo(x,h);avCtx.stroke();}
+      const px = 60 + prog*(w-140), py = h-34 - Math.pow(prog,1.35)*(h-88);
+      avCtx.beginPath(); avCtx.moveTo(60,h-34);
+      for(let i=0;i<=35;i++){const t=(i/35)*prog; avCtx.lineTo(60+t*(w-140), h-34-Math.pow(t,1.35)*(h-88));}
+      avCtx.strokeStyle = boom ? '#ef4444' : '#22d3ee'; avCtx.lineWidth=4; avCtx.stroke();
+      avCtx.fillStyle = boom ? '#ef4444' : '#fbbf24';
+      avCtx.beginPath(); avCtx.arc(px,py,boom?15:9,0,Math.PI*2); avCtx.fill();
+    }
+    function avLockStake() {
+      const u = me(); if (!u || u.blocked) return;
+      if (avStake > 0) return toast('Stake already locked','loss');
+      if (u.balance < tier) return toast('Insufficient coins','loss');
+      const db = loadDB(); db[u.phone].balance -= tier; saveDB(db); syncHeader();
+      avStake = tier; avCashed = false;
+      document.getElementById('avStakePill').textContent = `Stake ${avStake} Active`;
+      document.getElementById('avCashBtn').disabled = false;
+      toast('Stake locked — Cash Out anytime!');
+    }
+    function avCashOut() {
+      const u = me(); if (!u || !avStake || avCashed) return;
+      avCashed = true;
+      const { db, u: rec, win } = consumeCycle(u.phone, avStake);
+      if (win) {
+        const pay = avStake * 2; rec.balance += pay;
+        log(`Aviator Tier ${avStake}: CASHED OUT +${pay}`,'ok'); toast(`Cashed Out +${pay}!`,'win');
+      } else {
+        log(`Aviator Tier ${avStake}: CRASHED BEFORE PAYOUT -${avStake}`,'bad'); toast(`Crashed -${avStake}`,'loss');
+        document.getElementById('avMultText').classList.add('boom');
+        setTimeout(()=>document.getElementById('avMultText').classList.remove('boom'),700);
+      }
+      saveDB(db); syncHeader();
+      avStake = 0;
+      document.getElementById('avStakePill').textContent = 'No Stake';
+      document.getElementById('avCashBtn').disabled = true;
+    }
+
+    // 8 BALL POOL (DRAG TO AIM + BOT)
+    const pCtx = document.getElementById('poolCanvas').getContext('2d');
+    function initRack() {
+      cue = { x:240, y:230, vx:0, vy:0 };
+      const cols=[0,1,1,2,2,2], rows=[0,-1,1,-2,0,2], colors=['#090d16','#facc15','#ef4444','#38bdf8','#f97316','#a855f7'];
+      balls = cols.map((c,i)=>({ x:740+c*30, y:230+rows[i]*19, vx:0, vy:0, color:colors[i] }));
+    }
+    initRack();
+    function renderPool() {
+      const w=1020, h=460; pCtx.clearRect(0,0,w,h);
+      pCtx.fillStyle='#0a5237'; pCtx.fillRect(0,0,w,h);
+      pCtx.strokeStyle='rgba(255,255,255,0.22)'; pCtx.strokeRect(26,26,w-52,h-52);
+      [[30,30],[w/2,24],[w-30,30],[30,h-30],[w/2,h-24],[w-30,h-30]].forEach(([x,y])=>{
+        pCtx.fillStyle='#05140e'; pCtx.beginPath(); pCtx.arc(x,y,24,0,Math.PI*2); pCtx.fill();
+      });
+      // Cue aim line
+      pCtx.setLineDash([8,6]); pCtx.strokeStyle='rgba(255,255,255,0.55)';
+      pCtx.beginPath(); pCtx.moveTo(cue.x,cue.y); pCtx.lineTo(poolAimX,poolAimY); pCtx.stroke(); pCtx.setLineDash([]);
+      // Cue stick
+      const ang = Math.atan2(poolAimY-cue.y, poolAimX-cue.x);
+      pCtx.strokeStyle='#d97706'; pCtx.lineWidth=7;
+      pCtx.beginPath(); pCtx.moveTo(cue.x-Math.cos(ang)*22, cue.y-Math.sin(ang)*22);
+      pCtx.lineTo(cue.x-Math.cos(ang)*170, cue.y-Math.sin(ang)*170); pCtx.stroke(); pCtx.lineWidth=1;
+
+      balls.forEach(b=>{ pCtx.fillStyle=b.color; pCtx.beginPath(); pCtx.arc(b.x,b.y,14,0,Math.PI*2); pCtx.fill(); });
+      pCtx.fillStyle='#fff'; pCtx.beginPath(); pCtx.arc(cue.x,cue.y,14,0,Math.PI*2); pCtx.fill();
+    }
+    const pCanvas = document.getElementById('poolCanvas');
+    pCanvas.addEventListener('pointerdown', e => { draggingAim = true; moveAim(e); });
+    window.addEventListener('pointerup', () => draggingAim = false);
+    pCanvas.addEventListener('pointermove', e => { if (draggingAim) moveAim(e); });
+    function moveAim(e) {
+      const r = pCanvas.getBoundingClientRect();
+      poolAimX = ((e.clientX - r.left)/r.width)*1020;
+      poolAimY = ((e.clientY - r.top)/r.height)*460;
+      renderPool();
+    }
+    function poolStart() {
+      const u = me(); if (!u || u.blocked) return;
+      if (poolActive) return toast('Match already active','loss');
+      if (u.balance < tier) return toast('Insufficient coins','loss');
+      const db = loadDB(); db[u.phone].balance -= tier; saveDB(db); syncHeader();
+      initRack(); poolActive = true;
+      document.getElementById('poolPill').textContent = `Active vs Pro_Bot_88 (${tier} locked)`;
+      renderPool();
+    }
+    function poolShoot() {
+      if (!poolActive || poolAnim) return toast('Start match first','loss');
+      const u = me(); if (!u) return;
+      poolAnim = true;
+      const { db, u: rec, win } = consumeCycle(u.phone, tier);
+      const ang = Math.atan2(poolAimY-cue.y, poolAimX-cue.x) + (win ? 0 : 0.24);
+      cue.vx = Math.cos(ang)*19; cue.vy = Math.sin(ang)*19;
+      const tick = () => {
+        cue.x += cue.vx; cue.y += cue.vy; cue.vx *= 0.96; cue.vy *= 0.96;
+        if (cue.x<40||cue.x>980) cue.vx*=-0.8; if (cue.y<40||cue.y>420) cue.vy*=-0.8;
+        balls.forEach((b,i)=>{
+          const dx=b.x-cue.x, dy=b.y-cue.y;
+          if (Math.hypot(dx,dy)<28) { b.vx = Math.cos(ang)*(win?12:5); b.vy = Math.sin(ang)*(win?12:5)+(i-2)*1.6; cue.vx*=-0.3; }
+          b.x += b.vx; b.y += b.vy; b.vx *= 0.95; b.vy *= 0.95;
+        });
+        renderPool();
+        if (Math.hypot(cue.vx,cue.vy)>0.4) requestAnimationFrame(tick);
+        else {
+          if (win) { rec.balance += tier*2; log(`Pool Tier ${tier}: WIN +${tier*2}`,'ok'); toast(`Pool WIN +${tier*2}`,'win'); document.getElementById('poolPill').textContent='Bot Missed — You Won'; }
+          else { log(`Pool Tier ${tier}: Cue Deflected / Bot Cleared -${tier}`,'bad'); toast(`Pool LOSS -${tier}`,'loss'); document.getElementById('poolPill').textContent='Shot Missed — Bot Won'; }
+          saveDB(db); syncHeader(); poolActive=false; poolAnim=false;
         }
       };
-      step();
+      tick();
     }
 
     // ADMIN
-    function unlockAdmin() {
-      adminUnlocked = document.getElementById('adminPin').value === '1234';
-      document.getElementById('adminBody').classList.toggle('hidden', !adminUnlocked);
-      if (!adminUnlocked) showToast('Demo PIN: 1234', 'loss');
-      renderUsersTable();
-    }
-    function adminSetBalance() {
-      const p = normPhone(document.getElementById('targetPhone').value);
-      const val = Number(document.getElementById('targetCoins').value);
-      const db = loadDB();
-      if (!db[p] || !Number.isFinite(val) || val < 0) return showToast('Invalid user/coins', 'loss');
-      db[p].balance = val; saveDB(db); renderUsersTable(); renderApp(); showToast('Balance updated');
-    }
-    function adminAddBalance() {
-      const p = normPhone(document.getElementById('targetPhone').value);
-      const val = Number(document.getElementById('targetCoins').value);
-      const db = loadDB();
-      if (!db[p] || !Number.isFinite(val)) return showToast('Invalid user/coins', 'loss');
-      db[p].balance = Math.max(0, db[p].balance + val); saveDB(db); renderUsersTable(); renderApp(); showToast('Coins added');
-    }
-    function adminResetCycles() {
-      const p = normPhone(document.getElementById('targetPhone').value);
-      const db = loadDB();
-      if (!db[p]) return showToast('User not found', 'loss');
-      db[p].indices = { 100:0, 500:0, 1000:0, 3000:0 }; saveDB(db); renderUsersTable(); renderApp(); showToast('Cycles reset');
-    }
-    function adminToggleBlock() {
-      const p = normPhone(document.getElementById('targetPhone').value);
-      const db = loadDB();
-      if (!db[p]) return showToast('User not found', 'loss');
-      db[p].blocked = !db[p].blocked; saveDB(db); renderUsersTable(); renderApp(); showToast('Status toggled');
-    }
-
-    function renderUsersTable() {
-      if (!adminUnlocked) return;
-      const db = loadDB();
-      document.getElementById('usersTable').innerHTML = Object.values(db).map(u => {
-        const i = u.indices || {100:0,500:0,1000:0,3000:0};
+    function admUnlock(){ admOpen = document.getElementById('admPin').value==='1234'; document.getElementById('admPanel').classList.toggle('hidden',!admOpen); admRender(); }
+    function admSetCoins(){ const p=norm(document.getElementById('admPhone').value), v=Number(document.getElementById('admCoins').value), db=loadDB(); if(db[p]&&v>=0){db[p].balance=v;saveDB(db);admRender();syncHeader();} }
+    function admResetCycle(){ const p=norm(document.getElementById('admPhone').value), db=loadDB(); if(db[p]){db[p].indices={100:0,500:0,1000:0,3000:0};saveDB(db);admRender();syncHeader();} }
+    function admBlock(){ const p=norm(document.getElementById('admPhone').value), db=loadDB(); if(db[p]){db[p].blocked=!db[p].blocked;saveDB(db);admRender();syncHeader();} }
+    function admRender(){
+      if(!admOpen) return;
+      const db=loadDB();
+      document.getElementById('admRows').innerHTML = Object.values(db).map(u=>{
+        const i=u.indices||{100:0,500:0,1000:0,3000:0};
         return `<tr><td>${u.phone}</td><td>${u.balance}</td><td>${i[100]}/${i[500]}/${i[1000]}/${i[3000]}</td><td class="${u.blocked?'bad':'ok'}">${u.blocked?'Blocked':'Active'}</td></tr>`;
-      }).join('') || '<tr><td colspan="4">No users</td></tr>';
+      }).join('');
     }
 
-    function renderApp() {
-      const u = currentUser();
-      document.getElementById('userBadge').classList.toggle('hidden', !u);
-      document.getElementById('balBadge').classList.toggle('hidden', !u);
-      document.getElementById('tabGame').classList.toggle('hidden', !u);
-      document.getElementById('logoutBtn').classList.toggle('hidden', !u);
+    function syncHeader() {
+      const u = me();
+      document.getElementById('phonePill').classList.toggle('hidden',!u);
+      document.getElementById('coinPill').classList.toggle('hidden',!u);
+      document.getElementById('logoutBtn').classList.toggle('hidden',!u);
       if (u) {
-        document.getElementById('userBadge').textContent = u.phone;
-        document.getElementById('balBadge').textContent = `${u.balance} Coins`;
-        const step = (u.indices && u.indices[selectedTier]) || 0;
-        document.getElementById('cycleInfo').textContent = `Cycle Step: ${step + 1} / 10`;
-        switchTab('game');
-      } else {
-        switchTab('auth');
+        document.getElementById('phonePill').textContent = u.phone;
+        document.getElementById('coinPill').textContent = `${u.balance} Coins`;
+        const step = (u.indices && u.indices[tier]) || 0;
+        document.getElementById('cycleBadge').textContent = `Tier ${tier} Cycle: ${step+1}/10`;
       }
     }
 
+    // Master continuous ticker
     setInterval(() => {
-      const nowSec = Math.floor(Date.now() / 1000);
-      const sec = nowSec % 30;
-      const roundId = Math.floor(nowSec / 30);
-      document.getElementById('clockView').textContent = String(sec).padStart(2, '0') + 's';
-      const progress = Math.min(1, sec / 26);
-      const mult = (1 + progress * 2.4).toFixed(2) + 'x';
-      const multEl = document.getElementById('avMult');
-      multEl.textContent = mult;
-      const crashed = sec >= 26 || avCrashedFlash > 0;
-      if (avCrashedFlash > 0) avCrashedFlash--;
-      drawAviatorFrame(progress, crashed);
-      if (avLockedRound !== roundId) document.getElementById('avStakeBadge').textContent = 'No Active Stake';
-    }, 100);
+      const now = Math.floor(Date.now()/1000);
+      const sec = now % 30;
+      const avRnd = Math.floor(now/30);
+      const dtRnd = Math.floor(now/8);
+      document.getElementById('clockPill').textContent = `${String(30-sec).padStart(2,'0')}s`;
 
-    renderApp();
+      if (dtRnd !== dtLastRound) runDtRound(dtRnd);
+
+      if (avRnd !== avRound) {
+        avRound = avRnd;
+        avBoomAt = 16 + ((avRnd * 7) % 11); // varies between 16s and 26s visually
+        if (avStake > 0 && !avCashed) {
+          const u = me();
+          if (u) { log(`Aviator Tier ${avStake}: Round Reset -${avStake}`,'bad'); }
+          avStake = 0; document.getElementById('avStakePill').textContent='No Stake'; document.getElementById('avCashBtn').disabled=true;
+        }
+      }
+      const boom = sec >= avBoomAt;
+      const prog = Math.min(1, sec / 27);
+      const mult = (1 + prog * 3.2).toFixed(2) + 'x';
+      document.getElementById('avMultText').textContent = boom ? 'FLEW AWAY' : mult;
+      document.getElementById('tileAv').textContent = boom ? 'BOOM' : mult;
+      document.getElementById('avPhasePill').textContent = boom ? 'Crashed — Next Round Soon' : 'In Flight';
+      drawAviator(prog, boom);
+      if (!poolAnim) renderPool();
+    }, 120);
+
+    syncHeader();
+    goTab(me() ? 'lobby' : 'auth');
   </script>
 </body>
 </html>
