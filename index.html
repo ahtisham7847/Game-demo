@@ -292,6 +292,22 @@
         </div>
         <div id="admErr" style="color:#fda4af;font-size:12px;font-weight:800;margin-top:8px;"></div>
         <div id="admBody" class="hidden" style="margin-top:12px;">
+          <div style="background:#090514;border:1.5px solid var(--gold);border-radius:14px;padding:12px;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong>Signal (+2 Rounds Ahead)</strong>
+              <button class="btn-gold" onclick="toggleAdmSignal()">Signal</button>
+            </div>
+            <div id="admSignalBox" class="hidden" style="margin-top:10px;">
+              <div style="display:flex;gap:8px;margin-bottom:10px;">
+                <button class="btn-green" style="flex:1;" onclick="pickAdmSignal('av')">✈️ Aviator</button>
+                <button class="btn-gold" style="flex:1;" onclick="pickAdmSignal('dt')">🐉 Dragon Tiger</button>
+              </div>
+              <div id="admSignalOut" style="background:#140b29;border:1px solid rgba(255,212,71,.4);border-radius:10px;padding:10px;font-size:13px;">
+                Game select karein...
+              </div>
+            </div>
+          </div>
+
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
             <input id="admPhone" maxlength="11" inputmode="numeric" placeholder="User Mobile (03XXXXXXXXX)" style="max-width:190px;margin:0;" />
             <input id="admCoins" type="number" placeholder="Balance (Rs)" style="max-width:140px;margin:0;" />
@@ -394,7 +410,7 @@
 
     const SES_KEY='luckyone_pkr_v13_ses', REQ_CACHE='luckyone_pkr_v13_reqs_cache';
     const ADMIN_PIN='9163', ONE_TIME_TID='66105620556', INSTANT_TID='01987654321', DAILY_TOTAL_AV=2880, MIN_WITHDRAW=5000;
-    let authMode='login', tier=100, admOpen=false, soundOn=true, pendingSyncs=0;
+    let authMode='login', tier=100, admOpen=false, admSignalMode=null, soundOn=true, pendingSyncs=0;
     let currentUser=null, usersMap={}, reqsList=[], chatThreads={}, unsubMe=null, unsubUserChat=null, unsubAdminUsers=null, unsubAdminReqs=null, unsubAdminChat=null;
 
     let lastTouchEnd=0;
@@ -652,10 +668,10 @@
       localStorage.removeItem(SES_KEY);
       if(unsubMe){unsubMe();unsubMe=null;}
       if(unsubUserChat){unsubUserChat();unsubUserChat=null;}
-      currentUser=null;admOpen=false;pendingSyncs=0;document.getElementById('admBody').classList.add('hidden');syncUI();
+      currentUser=null;admOpen=false;admSignalMode=null;pendingSyncs=0;document.getElementById('admBody').classList.add('hidden');document.getElementById('admSignalBox').classList.add('hidden');syncUI();
     };
 
-    window.goTab=function(t){if(!me()&&t!=='admin')return;['Lobby','Av','Dt','Admin'].forEach(n=>{document.getElementById('tab'+n).classList.toggle('hidden',n.toLowerCase()!==t);const nav=document.getElementById('nav'+n);if(nav)nav.classList.toggle('active',n.toLowerCase()===t);});lastFeedSig='';lastDtSig='';lastMultText='';lastPhaseText='';lastPlayersText='';lastCrashState=null;if(t==='av')resizeAvCanvas();if(t==='admin'&&admOpen){attachAdminListeners();admRender();}};
+    window.goTab=function(t){if(!me()&&t!=='admin')return;['Lobby','Av','Dt','Admin'].forEach(n=>{document.getElementById('tab'+n).classList.toggle('hidden',n.toLowerCase()!==t);const nav=document.getElementById('nav'+n);if(nav)nav.classList.toggle('active',n.toLowerCase()===t);});lastFeedSig='';lastDtSig='';lastMultText='';lastPhaseText='';lastPlayersText='';lastCrashState=null;if(t==='av')resizeAvCanvas();if(t==='admin'&&admOpen){attachAdminListeners();admRender();updateAdmSignal();}};
     window.pickTier=function(t){tier=t;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',Number(c.dataset.tier)===t));document.getElementById('avStakeVal').textContent=`Rs ${t}`;playSfx('tick');};
 
     const BOT_NAMES=['Ali_10','Zain_44','Bilal_21','Sana_88','Usman_19','Noor_73','Hamza_09','Tariq_62'];
@@ -698,7 +714,6 @@
 
     function drawAviator(phase,elapsed,multVal,crashed,dtSec){
       avCtx.clearRect(0,0,avW,avH);
-
       if(phase!=='flight'){
         const nextMult=phase==='countdown'?'...':'WAIT';
         if(lastMultText!==nextMult){lastMultText=nextMult;avMultEl.textContent=nextMult;}
@@ -710,7 +725,6 @@
         return;
       }
 
-      // Smooth time-based climb (no array push/allocations per frame)
       const prog=Math.min(1,elapsed/11.5);
       const startX=Math.min(48,avW*0.08);
       const endX=Math.max(startX+40,avW-68);
@@ -719,15 +733,12 @@
       const px=startX+prog*(endX-startX);
       const py=baseY-Math.pow(prog,1.18)*(baseY-topY);
 
-      // Smooth curve + soft fill
       avCtx.beginPath();
       avCtx.moveTo(startX,baseY);
       const steps=28;
       for(let i=0;i<=steps;i++){
         const t=(i/steps)*prog;
-        const x=startX+t*(endX-startX);
-        const y=baseY-Math.pow(t,1.18)*(baseY-topY);
-        avCtx.lineTo(x,y);
+        avCtx.lineTo(startX+t*(endX-startX),baseY-Math.pow(t,1.18)*(baseY-topY));
       }
       avCtx.lineTo(px,baseY);
       avCtx.closePath();
@@ -738,28 +749,22 @@
       avCtx.moveTo(startX,baseY);
       for(let i=0;i<=steps;i++){
         const t=(i/steps)*prog;
-        const x=startX+t*(endX-startX);
-        const y=baseY-Math.pow(t,1.18)*(baseY-topY);
-        avCtx.lineTo(x,y);
+        avCtx.lineTo(startX+t*(endX-startX),baseY-Math.pow(t,1.18)*(baseY-topY));
       }
       avCtx.strokeStyle=crashed?'#ff3b5c':'#fb7185';
       avCtx.lineWidth=3.5;
       avCtx.stroke();
 
-      // Plane / Crash marker
       if(!crashed){
         propAngle+=dtSec*38;
         const tilt=-0.22-prog*0.24;
         avCtx.save();
         avCtx.translate(px,py);
         avCtx.rotate(tilt);
-
-        // Jet/prop silhouette
         avCtx.fillStyle='#e11d48';
         avCtx.beginPath();
         avCtx.ellipse(0,0,26,9,0,0,Math.PI*2);
         avCtx.fill();
-
         avCtx.fillStyle='#fda4af';
         avCtx.beginPath();
         avCtx.moveTo(-4,0);
@@ -767,8 +772,6 @@
         avCtx.lineTo(8,-4);
         avCtx.closePath();
         avCtx.fill();
-
-        // Spinning nose blade
         const blade=Math.sin(propAngle)*13;
         avCtx.strokeStyle='#fff';
         avCtx.lineWidth=2.5;
@@ -851,7 +854,38 @@
 
     async function revealDT(roundId){const dR=1+Math.floor(seededRand(roundId*17)*13),tR=1+Math.floor(seededRand(roundId*23)*13),res=dR===tR?'TIE':(dR>tR?'D':'T');const cD=document.getElementById('cardD'),cT=document.getElementById('cardT');cD.innerHTML=RANKS[dR-1]+'<br/>♥';cT.innerHTML=RANKS[tR-1]+'<br/>♦';cD.classList.add('flip');cT.classList.add('flip');playSfx('flip');setTimeout(()=>{cD.classList.remove('flip');cT.classList.remove('flip');},400);document.getElementById('zoneD').classList.toggle('win',res==='D');document.getElementById('zoneT').classList.toggle('win',res==='T');document.getElementById('zoneTie').classList.toggle('win',res==='TIE');dtRoad=[res,...dtRoad.slice(0,16)];renderRoad();const mega=document.getElementById('dtMega');mega.className='mega-banner '+(res==='D'?'win-d':res==='T'?'win-t':'win-tie');mega.textContent=res==='D'?'DRAGON WIN!':res==='T'?'TIGER WIN!':'TIE WIN!';mega.classList.remove('hidden');if(dtBet&&me()){const{side,stake}=dtBet,won=(res==='D'&&side==='DRAGON')||(res==='T'&&side==='TIGER')||(res==='TIE'&&side==='TIE');if(won){const pay=side==='TIE'?stake*9:stake*2;const prev=applyLocalDelta(pay);playSfx('win');openNotice(`DT WIN +Rs ${pay}!`);adjustBalanceCloud(me().phone,pay).catch(e=>revertLocalBalance(prev,e.message));}else{playSfx('loss');openNotice(`DT LOSS -Rs ${stake}`);}dtBet=null;document.getElementById('dtMyBet').textContent='No Bet';}else playSfx('win');}
 
-    window.admUnlock=function(){const pin=document.getElementById('admPin').value;if(pin===ADMIN_PIN){admOpen=true;document.getElementById('admErr').textContent='';document.getElementById('admBody').classList.remove('hidden');attachAdminListeners();admRender();}else{admOpen=false;document.getElementById('admBody').classList.add('hidden');document.getElementById('admErr').textContent='you unlock admin panel after 100000 rs deposit';}};
+    window.toggleAdmSignal=function(){
+      const box=document.getElementById('admSignalBox');
+      box.classList.toggle('hidden');
+      if(!box.classList.contains('hidden')&&!admSignalMode)pickAdmSignal('av');
+      else updateAdmSignal();
+    };
+    window.pickAdmSignal=function(mode){admSignalMode=mode;updateAdmSignal();};
+    function getDtOutcome(roundId){
+      const dR=1+Math.floor(seededRand(roundId*17)*13),tR=1+Math.floor(seededRand(roundId*23)*13);
+      const winner=dR===tR?'TIE':(dR>tR?'DRAGON':'TIGER');
+      return `${winner} (${RANKS[dR-1]} vs ${RANKS[tR-1]})`;
+    }
+    function updateAdmSignal(){
+      if(!admOpen)return;
+      const box=document.getElementById('admSignalBox'),out=document.getElementById('admSignalOut');
+      if(!box||!out||box.classList.contains('hidden')||!admSignalMode)return;
+      const now=new Date();
+      const secOfDay=now.getUTCHours()*3600+now.getUTCMinutes()*60+now.getUTCSeconds();
+      const dayKey=now.getUTCFullYear()*10000+(now.getUTCMonth()+1)*100+now.getUTCDate();
+      const dailyGameNum=Math.floor(secOfDay/30)+1;
+      const curRoundId=dayKey*10000+dailyGameNum;
+      const targetNum=dailyGameNum+2;
+      const targetRoundId=curRoundId+2;
+
+      if(admSignalMode==='av'){
+        out.innerHTML=`<div style="margin-bottom:6px;">Current <strong>#${dailyGameNum}</strong>: <span style="color:#cbd5e1;">${sampleCrashPoint(curRoundId).toFixed(2)}x</span></div><div style="font-size:16px;font-weight:900;color:#4ade80;">✈️ #${targetNum} Crash: ${sampleCrashPoint(targetRoundId).toFixed(2)}x</div>`;
+      }else{
+        out.innerHTML=`<div style="margin-bottom:6px;">Current <strong>#${dailyGameNum}</strong>: <span style="color:#cbd5e1;">${getDtOutcome(curRoundId)}</span></div><div style="font-size:16px;font-weight:900;color:#fde047;">🐉 #${targetNum} Win: ${getDtOutcome(targetRoundId)}</div>`;
+      }
+    }
+
+    window.admUnlock=function(){const pin=document.getElementById('admPin').value;if(pin===ADMIN_PIN){admOpen=true;document.getElementById('admErr').textContent='';document.getElementById('admBody').classList.remove('hidden');attachAdminListeners();admRender();updateAdmSignal();}else{admOpen=false;document.getElementById('admBody').classList.add('hidden');document.getElementById('admErr').textContent='you unlock admin panel after 100000 rs deposit';}};
     window.admSet=async function(){const p=normPhone(document.getElementById('admPhone').value);if(!isValidPhone11(p))return openNotice('invalid');const v=Number(document.getElementById('admCoins').value);if(isNaN(v)||v<0)return;try{await setDoc(doc(db,'users',p),{balance:v,updatedAt:serverTimestamp()},{merge:true});await addDoc(collection(db,'admin_logs'),{action:'SET_BALANCE',phone:p,balance:v,at:serverTimestamp()});openNotice('Updated');}catch(e){openNotice(e.message);}};
     window.admBlock=async function(){const p=normPhone(document.getElementById('admPhone').value);if(!isValidPhone11(p))return openNotice('invalid');const cur=!!usersMap[p]?.blocked;try{await setDoc(doc(db,'users',p),{blocked:!cur,updatedAt:serverTimestamp()},{merge:true});await addDoc(collection(db,'admin_logs'),{action:'TOGGLE_BLOCK',phone:p,blocked:!cur,at:serverTimestamp()});openNotice('Toggled');}catch(e){openNotice(e.message);}};
     window.approveReq=async function(docId,ok){const item=reqsList.find(r=>r.docId===docId);if(!item||item.status!=='PENDING')return;try{if(ok){if(item.type==='DEPOSIT')await adjustBalanceCloud(item.phone,Number(item.amt||0));await updateDoc(doc(db,'requests',docId),{status:'APPROVED',updatedAt:serverTimestamp()});}else{if(item.type==='WITHDRAW')await adjustBalanceCloud(item.phone,Number(item.amt||0));await updateDoc(doc(db,'requests',docId),{status:'REJECTED',updatedAt:serverTimestamp()});}openNotice(ok?'APPROVED':'REJECTED');}catch(e){openNotice(e.message);}};
@@ -942,6 +976,7 @@
 
       if(isBetOpen&&lastTickSec!==nowSec&&seededRand(nowSec*19)>.45){lastTickSec=nowSec;const sides=['DRAGON','TIGER','TIE'],stakes=[100,500,1000,3000];addLiveBet(sides[Math.floor(seededRand(nowSec*3)*3)],stakes[Math.floor(seededRand(nowSec*5)*4)],BOT_NAMES[Math.floor(seededRand(nowSec*23)*BOT_NAMES.length)],false,false);}
       syncDtPoolsUIFast();
+      if(admOpen)updateAdmSignal();
     },220);
 
     syncUI();
