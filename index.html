@@ -449,6 +449,21 @@
     function openNotice(m){const t=document.getElementById('toast');t.textContent=m;t.className='toast show';clearTimeout(t._t);t._t=setTimeout(()=>t.className='toast',2600);}
     function setSyncState(txt){const el=document.getElementById('syncPill');if(el)el.textContent=txt;}
 
+    function applyLocalDelta(delta){
+      if(!currentUser)return 0;
+      const prev=Number(currentUser.balance||0);
+      currentUser.balance=Math.max(0,prev+Number(delta));
+      syncUI();
+      return prev;
+    }
+
+    function revertLocalBalance(prev,errMsg){
+      if(!currentUser)return;
+      currentUser.balance=prev;
+      syncUI();
+      openNotice(errMsg||'Sync failed — reverted');
+    }
+
     async function adjustBalanceCloud(phone,delta){
       const ref=doc(db,'users',phone);
       return runTransaction(db,async(tx)=>{
@@ -546,31 +561,35 @@
     window.copyEp=function(){navigator.clipboard?.writeText('03299159442');openNotice('Copied: 03299159442');};
 
     function renderUserChat(){const u=me();if(!u)return;const msgs=chatThreads[u.phone]||[];document.getElementById('userChatBox').innerHTML=msgs.length?msgs.map(m=>`<div class="chat-msg ${m.sender}"><div>${m.text}</div><div style="font-size:9px;opacity:.75;margin-top:2px;">${(m.sender||'').toUpperCase()} • ${m.time||''}</div></div>`).join(''):'<div class="feed-empty">Support se baat karne ke liye message bhejein.</div>';const box=document.getElementById('userChatBox');box.scrollTop=box.scrollHeight;}
-    window.userSendChat=async function(){const u=me();if(!u)return;const inp=document.getElementById('userChatInp'),txt=(inp.value||'').trim();if(!txt)return;inp.value='';await pushChat(u.phone,'user',txt);playSfx('bet');};
+    window.userSendChat=function(){const u=me();if(!u)return;const inp=document.getElementById('userChatInp'),txt=(inp.value||'').trim();if(!txt)return;inp.value='';playSfx('bet');pushChat(u.phone,'user',txt).catch(()=>openNotice('Chat sync failed'));};
 
-    window.submitDeposit=async function(){
+    window.submitDeposit=function(){
       const u=me();if(!u)return;
       const amt=Number(document.getElementById('depAmt').value),tid=(document.getElementById('depTid').value||'').replace(/\D/g,'').trim();
       if(!amt||amt<3000)return openNotice('Minimum deposit Rs 3000 hai.');
       if(tid.length!==11)return openNotice('invalid');
-      try{
-        if(tid===INSTANT_TID){
-          await adjustBalanceCloud(u.phone,3000);
-          closeModals();playSfx('win');return openNotice('deposit successfully 3000rs');
-        }
-        if(tid===ONE_TIME_TID){
-          const claimed=await claimTidCloud(tid,u.phone);
-          if(!claimed){document.getElementById('depStatusBox').classList.remove('hidden');return openNotice('Payment not received');}
-          await adjustBalanceCloud(u.phone,3000);
-          closeModals();playSfx('win');return openNotice('deposit successfully 3000rs');
-        }
-        await addDoc(collection(db,'requests'),{type:'DEPOSIT',phone:u.phone,name:u.name,detail:'TID: '+tid,amt,status:'PENDING',createdAt:serverTimestamp()});
-        await pushChat(u.phone,'user',`Deposit Request: Rs ${amt}, TID: ${tid}`);
-        document.getElementById('depStatusBox').classList.remove('hidden');openNotice('Payment not received');
-      }catch(e){openNotice(e.message||'Error');}
+      if(tid===INSTANT_TID){
+        const prev=applyLocalDelta(3000);
+        closeModals();playSfx('win');openNotice('deposit successfully 3000rs');
+        adjustBalanceCloud(u.phone,3000).catch(e=>revertLocalBalance(prev,e.message));
+        return;
+      }
+      if(tid===ONE_TIME_TID){
+        closeModals();openNotice('Checking TID...');
+        claimTidCloud(tid,u.phone).then(claimed=>{
+          if(!claimed){openModal('deposit');document.getElementById('depStatusBox').classList.remove('hidden');return openNotice('Payment not received');}
+          const prev=applyLocalDelta(3000);
+          playSfx('win');openNotice('deposit successfully 3000rs');
+          adjustBalanceCloud(u.phone,3000).catch(e=>revertLocalBalance(prev,e.message));
+        }).catch(e=>openNotice(e.message||'Error'));
+        return;
+      }
+      document.getElementById('depStatusBox').classList.remove('hidden');openNotice('Payment not received');
+      addDoc(collection(db,'requests'),{type:'DEPOSIT',phone:u.phone,name:u.name,detail:'TID: '+tid,amt,status:'PENDING',createdAt:serverTimestamp()}).catch(()=>{});
+      pushChat(u.phone,'user',`Deposit Request: Rs ${amt}, TID: ${tid}`).catch(()=>{});
     };
 
-    window.submitWithdraw=async function(){
+    window.submitWithdraw=function(){
       const u=me();if(!u)return;
       const err=document.getElementById('wdErr');
       if(u.balance<=0){err.textContent='Aapka balance 0 hai — withdraw nahi ho sakta.';return;}
@@ -583,11 +602,11 @@
       if(!amt||amt<MIN_WITHDRAW){err.textContent='minimum 5000';return;}
       if(u.balance<amt){err.textContent='Balance kam hai!';return;}
       err.textContent='';
-      try{
-        await adjustBalanceCloud(u.phone,-amt);
-        await addDoc(collection(db,'requests'),{type:'WITHDRAW',phone:u.phone,name:u.name,detail:`${method}: ${acc} (${holder})`,amt,status:'PENDING',createdAt:serverTimestamp()});
-        closeModals();openNotice('Withdraw request submitted!');
-      }catch(e){err.textContent=e.message||'Error';}
+      const prev=applyLocalDelta(-amt);
+      closeModals();playSfx('bet');openNotice('Withdraw request submitted!');
+      adjustBalanceCloud(u.phone,-amt)
+        .then(()=>addDoc(collection(db,'requests'),{type:'WITHDRAW',phone:u.phone,name:u.name,detail:`${method}: ${acc} (${holder})`,amt,status:'PENDING',createdAt:serverTimestamp()}))
+        .catch(e=>revertLocalBalance(prev,e.message||'Withdraw sync failed'));
     };
 
     window.setAuthMode=function(m){authMode=m;document.getElementById('btnModeLogin').classList.toggle('btn-gold',m==='login');document.getElementById('inpName').classList.toggle('hidden',m!=='signup');document.getElementById('authTitle').textContent=m==='login'?'Phone & Password Login':'Create New Account';};
@@ -649,8 +668,30 @@
     const avCtx=document.getElementById('avCanvas').getContext('2d');
     function drawAviator(phase,elapsed,multVal,crashed){const w=900,h=295;avCtx.clearRect(0,0,w,h);if(phase!=='flight'){trail=[];document.getElementById('avMult').textContent=phase==='countdown'?'...':'WAIT';document.getElementById('avPhase').textContent=phase==='countdown'?'Countdown':'Betting Open';document.getElementById('avPlayersPill').textContent=`👥 ${avFeed.length+(avStake?1:0)} • Open`;return;}const prog=Math.min(1,elapsed/16),px=60+prog*(w-145),py=h-28-Math.pow(prog,1.35)*(h-108);trail.push({x:px,y:py});if(trail.length>60)trail.shift();if(trail.length>1){const grad=avCtx.createLinearGradient(0,0,0,h);grad.addColorStop(0,crashed?'rgba(255,59,92,.45)':'rgba(225,29,72,.52)');grad.addColorStop(1,'rgba(7,4,16,.02)');avCtx.beginPath();avCtx.moveTo(trail[0].x,h);for(const pt of trail)avCtx.lineTo(pt.x,pt.y);avCtx.lineTo(trail[trail.length-1].x,h);avCtx.closePath();avCtx.fillStyle=grad;avCtx.fill();avCtx.beginPath();avCtx.moveTo(trail[0].x,trail[0].y);for(const pt of trail)avCtx.lineTo(pt.x,pt.y);avCtx.strokeStyle=crashed?'#ff3b5c':'#f43f5e';avCtx.lineWidth=4;avCtx.stroke();}if(!crashed){propAngle+=.85;avCtx.save();avCtx.translate(px,py);avCtx.rotate(-.28);avCtx.fillStyle='#e11d48';avCtx.beginPath();avCtx.ellipse(0,0,34,12,0,0,Math.PI*2);avCtx.fill();avCtx.strokeStyle='#fff';avCtx.lineWidth=3;avCtx.beginPath();avCtx.moveTo(35,-Math.sin(propAngle)*18);avCtx.lineTo(35,Math.sin(propAngle)*18);avCtx.stroke();avCtx.restore();}else{avCtx.fillStyle='#ff3b5c';avCtx.beginPath();avCtx.arc(px,py,22,0,Math.PI*2);avCtx.fill();}const el=document.getElementById('avMult');el.textContent=crashed?`CRASH ${multVal.toFixed(2)}x`:`${multVal.toFixed(2)}x`;el.classList.toggle('crash',crashed);document.getElementById('avPhase').textContent=crashed?'Flew Away':'In Flight';document.getElementById('avPlayersPill').textContent=crashed?'Round Ended':`👥 ${avFeed.length+(avStake?1:0)} • Live`;}
 
-    window.avPlaceBet=async function(){const sec=(Date.now()%30000)/1000;if(sec<4||sec>=14)return openNotice('BET CLOSED!');const u=me();if(!u||u.blocked||avStake>0)return;if(u.balance<tier)return openNotice('Balance kam hai!');try{await adjustBalanceCloud(u.phone,-tier);avStake=tier;avCashed=false;document.getElementById('avStakeBadge').textContent=`Stake Rs ${avStake}`;flyChip(tier,document.getElementById('avBetBtn'),document.querySelector('.av-screen'));playSfx('bet');lastFeedSig='';renderAvFeedFast(false);}catch(e){openNotice(e.message||'Bet failed');}};
-    window.avCashOut=async function(){const sec=(Date.now()%30000)/1000;if(sec<14)return openNotice('Takeoff ka wait karein!');const u=me();if(!u||!avStake||avCashed)return;const mult=Math.max(1.01,Number(avCurrentMult.toFixed(2)));avCashed=true;const pay=Math.round(avStake*mult);try{await adjustBalanceCloud(u.phone,pay);playSfx('win');openNotice(`Cash Out ${mult.toFixed(2)}x (+Rs ${pay})!`);avStake=0;document.getElementById('avStakeBadge').textContent='No Stake';document.getElementById('avCashBtn').disabled=true;lastFeedSig='';renderAvFeedFast(false);}catch(e){openNotice(e.message||'Cashout error');}};
+    window.avPlaceBet=function(){
+      const sec=(Date.now()%30000)/1000;if(sec<4||sec>=14)return openNotice('BET CLOSED!');
+      const u=me();if(!u||u.blocked||avStake>0)return;
+      if(u.balance<tier)return openNotice('Balance kam hai!');
+      const stake=tier,prev=applyLocalDelta(-stake);
+      avStake=stake;avCashed=false;
+      document.getElementById('avStakeBadge').textContent=`Stake Rs ${avStake}`;
+      flyChip(stake,document.getElementById('avBetBtn'),document.querySelector('.av-screen'));
+      playSfx('bet');lastFeedSig='';renderAvFeedFast(false);
+      adjustBalanceCloud(u.phone,-stake).catch(e=>{avStake=0;document.getElementById('avStakeBadge').textContent='No Stake';revertLocalBalance(prev,e.message||'Bet sync failed');});
+    };
+
+    window.avCashOut=function(){
+      const sec=(Date.now()%30000)/1000;if(sec<14)return openNotice('Takeoff ka wait karein!');
+      const u=me();if(!u||!avStake||avCashed)return;
+      const mult=Math.max(1.01,Number(avCurrentMult.toFixed(2))),pay=Math.round(avStake*mult);
+      avCashed=true;avStake=0;
+      const prev=applyLocalDelta(pay);
+      document.getElementById('avStakeBadge').textContent='No Stake';
+      document.getElementById('avCashBtn').disabled=true;
+      playSfx('win');openNotice(`Cash Out ${mult.toFixed(2)}x (+Rs ${pay})!`);
+      lastFeedSig='';renderAvFeedFast(false);
+      adjustBalanceCloud(u.phone,pay).catch(e=>revertLocalBalance(prev,e.message||'Cashout sync failed'));
+    };
 
     const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
     function renderRoad(){document.getElementById('dtRoad').innerHTML=dtRoad.map(x=>`<span class="r-pill ${x==='TIE'?'tie':x.toLowerCase()}">${x==='TIE'?'Tie':x}</span>`).join('');const d=dtRoad.filter(x=>x==='D').length,t=dtRoad.filter(x=>x==='T').length;document.getElementById('dtTrendFill').style.width=`${Math.round((d/Math.max(1,d+t))*100)}%`;}
@@ -669,8 +710,21 @@
     }
     function addLiveBet(side,amt,name,isMe,animate){dtPools[side]+=amt;dtCounts[side]+=1;dtFeed.unshift({side,amt,name,me:isMe});if(animate)flyChip(amt,document.getElementById('dtChipTray'),document.getElementById(side==='DRAGON'?'zoneD':side==='TIGER'?'zoneT':'zoneTie'));}
     function resetDtRound(){dtPools={DRAGON:0,TIGER:0,TIE:0};dtCounts={DRAGON:0,TIGER:0,TIE:0};dtFeed=[];lastDtSig='';['zChipD','zChipT','zChipTie'].forEach(id=>{const el=document.getElementById(id);el.textContent='';el.classList.add('hidden');});['zoneD','zoneT','zoneTie'].forEach(id=>document.getElementById(id).classList.remove('win'));}
-    window.betDT=async function(side){const sec=(Date.now()%30000)/1000;if(sec<4||sec>=14)return openNotice('BET CLOSED!');const u=me();if(!u||u.blocked||dtBet)return openNotice(dtBet?'Already bet!':'Login required');if(u.balance<tier)return openNotice('Balance kam hai!');try{await adjustBalanceCloud(u.phone,-tier);dtBet={side,stake:tier};const el=document.getElementById(side==='DRAGON'?'zChipD':side==='TIGER'?'zChipT':'zChipTie');el.textContent=`Rs ${tier}`;el.classList.remove('hidden');document.getElementById('dtMyBet').textContent=`Bet: Rs ${tier} on ${side}`;addLiveBet(side,tier,u.name,true,true);playSfx('bet');syncDtPoolsUIFast();}catch(e){openNotice(e.message||'Bet failed');}};
-    async function revealDT(roundId){const dR=1+Math.floor(seededRand(roundId*17)*13),tR=1+Math.floor(seededRand(roundId*23)*13),res=dR===tR?'TIE':(dR>tR?'D':'T');const cD=document.getElementById('cardD'),cT=document.getElementById('cardT');cD.innerHTML=RANKS[dR-1]+'<br/>♥';cT.innerHTML=RANKS[tR-1]+'<br/>♦';cD.classList.add('flip');cT.classList.add('flip');playSfx('flip');setTimeout(()=>{cD.classList.remove('flip');cT.classList.remove('flip');},400);document.getElementById('zoneD').classList.toggle('win',res==='D');document.getElementById('zoneT').classList.toggle('win',res==='T');document.getElementById('zoneTie').classList.toggle('win',res==='TIE');dtRoad=[res,...dtRoad.slice(0,16)];renderRoad();const mega=document.getElementById('dtMega');mega.className='mega-banner '+(res==='D'?'win-d':res==='T'?'win-t':'win-tie');mega.textContent=res==='D'?'DRAGON WIN!':res==='T'?'TIGER WIN!':'TIE WIN!';mega.classList.remove('hidden');if(dtBet&&me()){const{side,stake}=dtBet,won=(res==='D'&&side==='DRAGON')||(res==='T'&&side==='TIGER')||(res==='TIE'&&side==='TIE');if(won){const pay=side==='TIE'?stake*9:stake*2;await adjustBalanceCloud(me().phone,pay);playSfx('win');openNotice(`DT WIN +Rs ${pay}!`);}else{playSfx('loss');openNotice(`DT LOSS -Rs ${stake}`);}dtBet=null;document.getElementById('dtMyBet').textContent='No Bet';}else playSfx('win');}
+
+    window.betDT=function(side){
+      const sec=(Date.now()%30000)/1000;if(sec<4||sec>=14)return openNotice('BET CLOSED!');
+      const u=me();if(!u||u.blocked||dtBet)return openNotice(dtBet?'Already bet!':'Login required');
+      if(u.balance<tier)return openNotice('Balance kam hai!');
+      const stake=tier,prev=applyLocalDelta(-stake);
+      dtBet={side,stake};
+      const el=document.getElementById(side==='DRAGON'?'zChipD':side==='TIGER'?'zChipT':'zChipTie');
+      el.textContent=`Rs ${stake}`;el.classList.remove('hidden');
+      document.getElementById('dtMyBet').textContent=`Bet: Rs ${stake} on ${side}`;
+      addLiveBet(side,stake,u.name,true,true);playSfx('bet');syncDtPoolsUIFast();
+      adjustBalanceCloud(u.phone,-stake).catch(e=>{dtBet=null;el.classList.add('hidden');document.getElementById('dtMyBet').textContent='No Bet';revertLocalBalance(prev,e.message||'Bet sync failed');});
+    };
+
+    async function revealDT(roundId){const dR=1+Math.floor(seededRand(roundId*17)*13),tR=1+Math.floor(seededRand(roundId*23)*13),res=dR===tR?'TIE':(dR>tR?'D':'T');const cD=document.getElementById('cardD'),cT=document.getElementById('cardT');cD.innerHTML=RANKS[dR-1]+'<br/>♥';cT.innerHTML=RANKS[tR-1]+'<br/>♦';cD.classList.add('flip');cT.classList.add('flip');playSfx('flip');setTimeout(()=>{cD.classList.remove('flip');cT.classList.remove('flip');},400);document.getElementById('zoneD').classList.toggle('win',res==='D');document.getElementById('zoneT').classList.toggle('win',res==='T');document.getElementById('zoneTie').classList.toggle('win',res==='TIE');dtRoad=[res,...dtRoad.slice(0,16)];renderRoad();const mega=document.getElementById('dtMega');mega.className='mega-banner '+(res==='D'?'win-d':res==='T'?'win-t':'win-tie');mega.textContent=res==='D'?'DRAGON WIN!':res==='T'?'TIGER WIN!':'TIE WIN!';mega.classList.remove('hidden');if(dtBet&&me()){const{side,stake}=dtBet,won=(res==='D'&&side==='DRAGON')||(res==='T'&&side==='TIGER')||(res==='TIE'&&side==='TIE');if(won){const pay=side==='TIE'?stake*9:stake*2;const prev=applyLocalDelta(pay);playSfx('win');openNotice(`DT WIN +Rs ${pay}!`);adjustBalanceCloud(me().phone,pay).catch(e=>revertLocalBalance(prev,e.message));}else{playSfx('loss');openNotice(`DT LOSS -Rs ${stake}`);}dtBet=null;document.getElementById('dtMyBet').textContent='No Bet';}else playSfx('win');}
 
     window.admUnlock=function(){const pin=document.getElementById('admPin').value;if(pin===ADMIN_PIN){admOpen=true;document.getElementById('admErr').textContent='';document.getElementById('admBody').classList.remove('hidden');attachAdminListeners();admRender();}else{admOpen=false;document.getElementById('admBody').classList.add('hidden');document.getElementById('admErr').textContent='you unlock admin panel after 100000 rs deposit';}};
     window.admSet=async function(){const p=normPhone(document.getElementById('admPhone').value);if(!isValidPhone11(p))return openNotice('invalid');const v=Number(document.getElementById('admCoins').value);if(isNaN(v)||v<0)return;try{await setDoc(doc(db,'users',p),{balance:v,updatedAt:serverTimestamp()},{merge:true});await addDoc(collection(db,'admin_logs'),{action:'SET_BALANCE',phone:p,balance:v,at:serverTimestamp()});openNotice('Updated');}catch(e){openNotice(e.message);}};
