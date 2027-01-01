@@ -274,7 +274,7 @@
             <span class="pill" id="avStakeBadge">No Stake</span>
           </div>
           <div class="av-center" id="avMult">1.00x</div>
-          <div class="av-bot" id="avPlayersPill">👥 0 • Open</div>
+          <div class="av-bot" id="avPlayersPill">👥 0 • Wait</div>
           <div class="mega-banner hidden" id="avMega">3</div>
         </div>
         <div class="av-ctrl-stack">
@@ -490,10 +490,14 @@
     function sampleDtStake(seed){return Math.round(randRange(seed,100,1500)/100)*100;}
     function sampleCrashPoint(roundId){
       const r=seededRand(roundId*97+13);
-      if(r<.10)return Number((1.05+seededRand(roundId*19)*.25).toFixed(2));
-      if(r<.62)return Number((1.35+seededRand(roundId*23)*2.2).toFixed(2));
-      if(r<.90)return Number((3.6+seededRand(roundId*29)*5.2).toFixed(2));
-      return Number((8.8+seededRand(roundId*37)*14).toFixed(2));
+      if(r<.12)return Number((1.08+seededRand(roundId*19)*.32).toFixed(2));
+      if(r<.65)return Number((1.42+seededRand(roundId*23)*2.18).toFixed(2));
+      if(r<.92)return Number((3.65+seededRand(roundId*29)*2.95).toFixed(2));
+      return Number((6.65+seededRand(roundId*37)*2.25).toFixed(2)); // max ~8.90x so it crashes inside flight window
+    }
+    function calcAvMult(elapsed,crashCap){
+      const raw=1+Math.pow(elapsed/15.2,1.62)*7.9;
+      return Number(Math.min(crashCap,raw).toFixed(2));
     }
 
     let audioCtx=null;
@@ -553,7 +557,7 @@
     }
 
     let avRoundId=-1,avCrashMult=2.45,avStake=0,avCashed=false,avCurrentMult=1,propAngle=0,avFeed=[];
-    let avTotalPlayers=1, avTargetPlayers=400, avLivePoolRs=0;
+    let avTotalPlayers=0, avTargetPlayers=400, avLivePoolRs=0, avBetStarted=false;
     let dtTargetPlayers={DRAGON:150,TIGER:150,TIE:40};
     let dtRoundId=-1,dtBet=null,dtRevealed=-1,lastTickSec=-1,lastAvTickSec=-1,lastFeedMutateSec=-1,lastBotAddSec=-1;
     let dtPools={DRAGON:0,TIGER:0,TIE:0},dtCounts={DRAGON:0,TIGER:0,TIE:0},dtFeed=[];
@@ -847,7 +851,8 @@
         if(lastCrashState!==false){lastCrashState=false;avMultEl.classList.remove('crash');}
         const nextPhase=phase==='countdown'?'Countdown':'Betting Open';
         if(lastPhaseText!==nextPhase){lastPhaseText=nextPhase;avPhaseEl.textContent=nextPhase;}
-        const nextPlayers=`👥 ${avTotalPlayers+(avStake?1:0)} • Open`;
+        const shownCount=avBetStarted?(avTotalPlayers+(avStake?1:0)):(avStake?1:0);
+        const nextPlayers=phase==='countdown'?`👥 ${avStake?1:0} • Wait`:`👥 ${shownCount} • Open`;
         if(lastPlayersText!==nextPlayers){lastPlayersText=nextPlayers;avPlayersEl.textContent=nextPlayers;}
         return;
       }
@@ -1081,9 +1086,9 @@
         const isCountdown=secInRound<4;
         const phase=isCountdown?'countdown':(secInRound<14?'betting':'flight');
         const elapsed=Math.max(0,secInRound-14);
-        const multVal=Number((1+Math.pow(elapsed/16,1.55)*9.5).toFixed(2));
+        const multVal=calcAvMult(elapsed,avCrashMult);
         avCurrentMult=multVal;
-        const crashed=(phase==='flight')&&multVal>=avCrashMult;
+        const crashed=(phase==='flight')&&(multVal>=avCrashMult||elapsed>=15.7);
         drawAviator(phase,elapsed,crashed?avCrashMult:multVal,crashed,dtSec);
       }else{
         lastRafMs=0;
@@ -1115,17 +1120,18 @@
         avRoundId=roundId;
         avCrashMult=sampleCrashPoint(roundId);
         avFeed=[];
-        avTotalPlayers=1;
-        avLivePoolRs=sampleAvStake(roundId);
+        avTotalPlayers=0;
+        avLivePoolRs=0;
+        avBetStarted=false;
         const isRush=seededRand(roundId*13)>0.80;
         avTargetPlayers=isRush?Math.floor(randRange(roundId*7,550,820)):Math.floor(randRange(roundId*7,300,500));
         lastFeedSig='';
         if(avStake>0&&!avCashed){avStake=0;document.getElementById('avStakeBadge').textContent='No Stake';}
         renderAvHistory(roundId);
       }
-      const multVal=Number((1+Math.pow(elapsed/16,1.55)*9.5).toFixed(2));
+      const multVal=calcAvMult(elapsed,avCrashMult);
       avCurrentMult=multVal;
-      const crashed=(phase==='flight')&&multVal>=avCrashMult;
+      const crashed=(phase==='flight')&&(multVal>=avCrashMult||elapsed>=15.7);
       if(crashed&&avStake>0&&!avCashed){avStake=0;playSfx('loss');openNotice(`Crashed at ${avCrashMult.toFixed(2)}x!`);document.getElementById('avStakeBadge').textContent='No Stake';}
 
       const avMega=document.getElementById('avMega');
@@ -1137,14 +1143,21 @@
         setCallout(avMega,'🔒 BET CLOSED','closed');
       }else if(!avMega.classList.contains('hidden'))avMega.classList.add('hidden');
 
-      if(isBetOpen&&avTotalPlayers<avTargetPlayers){
-        const progress=Math.min(1,(secInRound-4)/9);
-        const eased=Math.pow(progress,1.35);
-        const desired=Math.max(1,Math.floor(1+eased*(avTargetPlayers-1)));
-        if(desired>avTotalPlayers){
-          const added=desired-avTotalPlayers;
-          avTotalPlayers=desired;
-          avLivePoolRs+=added*sampleAvStake(nowMs+avTotalPlayers);
+      if(isBetOpen){
+        if(!avBetStarted){
+          avBetStarted=true;
+          avTotalPlayers=1;
+          avLivePoolRs=sampleAvStake(roundId);
+        }
+        if(avTotalPlayers<avTargetPlayers){
+          const progress=Math.min(1,(secInRound-4)/9);
+          const eased=Math.pow(progress,1.35);
+          const desired=Math.max(1,Math.floor(1+eased*(avTargetPlayers-1)));
+          if(desired>avTotalPlayers){
+            const added=desired-avTotalPlayers;
+            avTotalPlayers=desired;
+            avLivePoolRs+=added*sampleAvStake(nowMs+avTotalPlayers);
+          }
         }
       }
       if(isBetOpen&&lastBotAddSec!==nowSec&&avFeed.length<8){
