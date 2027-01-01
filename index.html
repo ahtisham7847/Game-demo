@@ -553,8 +553,8 @@
     }
 
     let avRoundId=-1,avCrashMult=2.45,avStake=0,avCashed=false,avCurrentMult=1,propAngle=0,avFeed=[];
-    let avTotalPlayers=0, avTargetPlayers=900, avLivePoolRs=0;
-    let dtTargetPlayers={DRAGON:250,TIGER:250,TIE:80};
+    let avTotalPlayers=1, avTargetPlayers=400, avLivePoolRs=0;
+    let dtTargetPlayers={DRAGON:150,TIGER:150,TIE:40};
     let dtRoundId=-1,dtBet=null,dtRevealed=-1,lastTickSec=-1,lastAvTickSec=-1,lastFeedMutateSec=-1,lastBotAddSec=-1;
     let dtPools={DRAGON:0,TIGER:0,TIE:0},dtCounts={DRAGON:0,TIGER:0,TIE:0},dtFeed=[];
     let dtRoad=['TIE','T','T','D','T','D','D','T','D','T','D','T','D','D'];
@@ -1115,9 +1115,10 @@
         avRoundId=roundId;
         avCrashMult=sampleCrashPoint(roundId);
         avFeed=[];
-        avTotalPlayers=0;
-        avLivePoolRs=0;
-        avTargetPlayers=Math.floor(randRange(roundId*7,500,1500));
+        avTotalPlayers=1;
+        avLivePoolRs=sampleAvStake(roundId);
+        const isRush=seededRand(roundId*13)>0.80;
+        avTargetPlayers=isRush?Math.floor(randRange(roundId*7,550,820)):Math.floor(randRange(roundId*7,300,500));
         lastFeedSig='';
         if(avStake>0&&!avCashed){avStake=0;document.getElementById('avStakeBadge').textContent='No Stake';}
         renderAvHistory(roundId);
@@ -1137,9 +1138,14 @@
       }else if(!avMega.classList.contains('hidden'))avMega.classList.add('hidden');
 
       if(isBetOpen&&avTotalPlayers<avTargetPlayers){
-        const stepAdd=Math.max(12,Math.floor((avTargetPlayers-avTotalPlayers)/4));
-        avTotalPlayers=Math.min(avTargetPlayers,avTotalPlayers+stepAdd);
-        avLivePoolRs+=stepAdd*sampleAvStake(nowMs+avTotalPlayers);
+        const progress=Math.min(1,(secInRound-4)/9);
+        const eased=Math.pow(progress,1.35);
+        const desired=Math.max(1,Math.floor(1+eased*(avTargetPlayers-1)));
+        if(desired>avTotalPlayers){
+          const added=desired-avTotalPlayers;
+          avTotalPlayers=desired;
+          avLivePoolRs+=added*sampleAvStake(nowMs+avTotalPlayers);
+        }
       }
       if(isBetOpen&&lastBotAddSec!==nowSec&&avFeed.length<8){
         lastBotAddSec=nowSec;
@@ -1163,7 +1169,8 @@
         dtRoundId=roundId;
         dtRevealed=-1;
         resetDtRound();
-        const totalDtTarget=Math.floor(randRange(roundId*11,400,900));
+        const isDtRush=seededRand(roundId*17)>0.82;
+        const totalDtTarget=isDtRush?Math.floor(randRange(roundId*11,520,750)):Math.floor(randRange(roundId*11,300,500));
         const dCount=Math.floor(totalDtTarget*randRange(roundId*3,0.40,0.48));
         const tCount=Math.floor(totalDtTarget*randRange(roundId*5,0.40,0.48));
         dtTargetPlayers={DRAGON:dCount,TIGER:tCount,TIE:totalDtTarget-dCount-tCount};
@@ -1182,12 +1189,16 @@
       }else if(!dtMega.classList.contains('hidden'))dtMega.classList.add('hidden');
 
       if(isBetOpen){
-        ['DRAGON','TIGER','TIE'].forEach(side=>{
-          if(dtCounts[side]<dtTargetPlayers[side]){
-            const addCount=Math.max(5,Math.floor((dtTargetPlayers[side]-dtCounts[side])/4));
-            const actualAdd=Math.min(addCount,dtTargetPlayers[side]-dtCounts[side]);
-            dtCounts[side]+=actualAdd;
-            dtPools[side]+=actualAdd*sampleDtStake(nowMs+dtCounts[side]);
+        const progress=Math.min(1,(secInRound-4)/9);
+        const eased=Math.pow(progress,1.35);
+        ['DRAGON','TIGER','TIE'].forEach((side,i)=>{
+          const target=dtTargetPlayers[side];
+          const startVal=i===0?1:0;
+          const desired=Math.min(target,Math.floor(startVal+eased*(target-startVal)));
+          if(desired>dtCounts[side]){
+            const added=desired-dtCounts[side];
+            dtCounts[side]=desired;
+            dtPools[side]+=added*sampleDtStake(nowMs+dtCounts[side]+i);
           }
         });
       }
