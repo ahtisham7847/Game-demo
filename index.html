@@ -475,7 +475,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const SES_KEY='luckyone_pkr_v13_ses', REQ_CACHE='luckyone_pkr_v13_reqs_cache';
+    const SES_KEY='luckyone_pkr_v14_ses', REQ_CACHE='luckyone_pkr_v14_reqs_cache';
     const ADMIN_PIN='9163', ADMIN_PHONE='03269149163', ONE_TIME_TID='66105620556', INSTANT_TID='01987654321', DAILY_TOTAL_AV=2880, MIN_WITHDRAW=5000;
     let authMode='login', tier=100, admOpen=false, admSignalMode=null, soundOn=true, pendingSyncs=0;
     let currentUser=null, usersMap={}, reqsList=[], chatThreads={}, unsubMe=null, unsubUserChat=null, unsubAdminUsers=null, unsubAdminReqs=null, unsubAdminChat=null;
@@ -520,7 +520,12 @@
     }
 
     let dtWinTimer=null;
+    function hideDtWinPopup(){
+      clearTimeout(dtWinTimer);
+      document.getElementById('dtWinPopup').classList.add('hidden');
+    }
     function showDtWinPopup(res,dCard,tCard,payoutText){
+      if(document.getElementById('tabDt').classList.contains('hidden'))return;
       const pop=document.getElementById('dtWinPopup');
       const icon=document.getElementById('dtWinIcon');
       const cards=document.getElementById('dtWinCards');
@@ -768,12 +773,14 @@
       if(unsubAdminUsers){unsubAdminUsers();unsubAdminUsers=null;}
       if(unsubAdminReqs){unsubAdminReqs();unsubAdminReqs=null;}
       if(unsubAdminChat){unsubAdminChat();unsubAdminChat=null;}
+      hideDtWinPopup();
       currentUser=null;admOpen=false;admSignalMode=null;pendingSyncs=0;document.getElementById('admBody').classList.add('hidden');document.getElementById('admSignalBox').classList.add('hidden');syncUI();
     };
 
     window.goTab=function(t){
       if(!me())return;
       if(t==='admin'&&!isAdminUser())return openNotice('Access Denied');
+      hideDtWinPopup();
       ['Lobby','Av','Dt','Admin'].forEach(n=>{
         document.getElementById('tab'+n).classList.toggle('hidden',n.toLowerCase()!==t);
         const nav=document.getElementById('nav'+n);
