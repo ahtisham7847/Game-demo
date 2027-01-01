@@ -598,8 +598,8 @@
     }
 
     let avRoundId=-1,avCrashMult=2.45,avStake=0,avCashed=false,avCurrentMult=1,propAngle=0,avFeed=[];
-    let avTotalPlayers=0, avTargetPlayers=400, avLivePoolRs=0, avBetStarted=false;
-    let dtTargetPlayers={DRAGON:150,TIGER:150,TIE:40};
+    let avTargetPlayers=220, avBetStarted=false;
+    let dtTargetPlayers={DRAGON:75,TIGER:75,TIE:20};
     let dtRoundId=-1,dtBet=null,dtRevealed=-1,lastTickSec=-1,lastAvTickSec=-1,lastFeedMutateSec=-1,lastBotAddSec=-1,lastDtBotAddSec=-1;
     let dtPools={DRAGON:0,TIGER:0,TIE:0},dtCounts={DRAGON:0,TIGER:0,TIE:0},dtFeed=[];
     let dtRoad=['TIE','T','T','D','T','D','D','T','D','T','D','T','D','D'];
@@ -848,6 +848,12 @@
         if(multVal>=cashPt){p.cashedAt=cashPt.toFixed(2)+'x';}
       });
     }
+    function getAvSnapshot(){
+      const list=[...avFeed];
+      if(avStake>0&&me())list.unshift({name:me().name,coins:avStake,me:true,cashedAt:avCashed?'CASHED':null});
+      const totalRs=list.reduce((sum,p)=>sum+Number(p.coins||0),0);
+      return{list,count:list.length,totalRs};
+    }
     function renderAvFeedFast(crashed){
       const box=document.getElementById('feedRows');
       if(document.getElementById('tabAv').classList.contains('hidden'))return;
@@ -855,14 +861,12 @@
         if(lastFeedSig!=='CRASH'){lastFeedSig='CRASH';document.getElementById('feedLabel').textContent='ROUND STAKES (0)';document.getElementById('feedTotal').textContent='Rs 0';box.innerHTML='<div class="feed-empty">Crashed — waiting for next round...</div>';}
         return;
       }
-      const list=[...avFeed];
-      if(avStake>0&&me())list.unshift({name:me().name,coins:avStake,me:true,cashedAt:avCashed?'CASHED':null});
-      const total=avLivePoolRs+(avStake||0);
-      const sig=`${list.length}|${total}|`+list.map(p=>`${p.name}:${p.coins}:${p.cashedAt||''}`).join(',');
+      const {list,count,totalRs}=getAvSnapshot();
+      const sig=`${count}|${totalRs}|`+list.map(p=>`${p.name}:${p.coins}:${p.cashedAt||''}`).join(',');
       if(sig===lastFeedSig)return;
       lastFeedSig=sig;
-      document.getElementById('feedLabel').textContent=`ROUND STAKES (${list.length})`;
-      document.getElementById('feedTotal').textContent='Rs '+total.toLocaleString();
+      document.getElementById('feedLabel').textContent=`ROUND STAKES (${count})`;
+      document.getElementById('feedTotal').textContent='Rs '+totalRs.toLocaleString();
       box.innerHTML=list.length?list.map(p=>`<div class="feed-row ${p.me?'me':''} ${p.cashedAt?'cashed':''}"><span>${p.name}</span><strong style="color:var(--gold);">Rs ${p.coins}</strong><span>${p.cashedAt||'BET'}</span></div>`).join(''):'<div class="feed-empty">Waiting for bets...</div>';
     }
 
@@ -886,13 +890,14 @@
 
     function drawAviator(phase,elapsed,multVal,crashed,dtSec){
       avCtx.clearRect(0,0,avW,avH);
+      const liveCount=avFeed.length+(avStake>0?1:0);
       if(phase!=='flight'){
         const nextMult=phase==='countdown'?'...':'WAIT';
         if(lastMultText!==nextMult){lastMultText=nextMult;avMultEl.textContent=nextMult;}
         if(lastCrashState!==false){lastCrashState=false;avMultEl.classList.remove('crash');}
         const nextPhase=phase==='countdown'?'Countdown':'Betting Open';
         if(lastPhaseText!==nextPhase){lastPhaseText=nextPhase;avPhaseEl.textContent=nextPhase;}
-        const shownCount=avBetStarted?(avTotalPlayers+(avStake?1:0)):(avStake?1:0);
+        const shownCount=avBetStarted?liveCount:(avStake?1:0);
         const nextPlayers=phase==='countdown'?`👥 ${avStake?1:0} • Wait`:`👥 ${shownCount} • Open`;
         if(lastPlayersText!==nextPlayers){lastPlayersText=nextPlayers;avPlayersEl.textContent=nextPlayers;}
         return;
@@ -965,7 +970,7 @@
       if(lastCrashState!==crashed){lastCrashState=crashed;avMultEl.classList.toggle('crash',crashed);}
       const nextPhase=crashed?'Flew Away':'In Flight';
       if(lastPhaseText!==nextPhase){lastPhaseText=nextPhase;avPhaseEl.textContent=nextPhase;}
-      const nextPlayers=crashed?'Round Ended':`👥 ${avTotalPlayers+(avStake?1:0)} • Live`;
+      const nextPlayers=crashed?'Round Ended':`👥 ${liveCount} • Live`;
       if(lastPlayersText!==nextPlayers){lastPlayersText=nextPlayers;avPlayersEl.textContent=nextPlayers;}
     }
 
@@ -998,18 +1003,24 @@
     function renderRoad(){document.getElementById('dtRoad').innerHTML=dtRoad.map(x=>`<span class="r-pill ${x==='TIE'?'tie':x.toLowerCase()}">${x==='TIE'?'Tie':x}</span>`).join('');const d=dtRoad.filter(x=>x==='D').length,t=dtRoad.filter(x=>x==='T').length;document.getElementById('dtTrendFill').style.width=`${Math.round((d/Math.max(1,d+t))*100)}%`;}
     function syncDtPoolsUIFast(){
       if(document.getElementById('tabDt').classList.contains('hidden'))return;
-      const total=dtPools.DRAGON+dtPools.TIGER+dtPools.TIE;
-      const sig=`${dtCounts.DRAGON}:${dtPools.DRAGON}|${dtCounts.TIGER}:${dtPools.TIGER}|${dtCounts.TIE}:${dtPools.TIE}|${dtFeed.length}|`+dtFeed.map(b=>`${b.name}:${b.side}:${b.amt}`).join(',');
+      const pools={DRAGON:0,TIGER:0,TIE:0};
+      const counts={DRAGON:0,TIGER:0,TIE:0};
+      for(const b of dtFeed){
+        if(pools[b.side]!==undefined){pools[b.side]+=Number(b.amt||0);counts[b.side]+=1;}
+      }
+      dtPools=pools;dtCounts=counts;
+      const total=pools.DRAGON+pools.TIGER+pools.TIE;
+      const sig=`${counts.DRAGON}:${pools.DRAGON}|${counts.TIGER}:${pools.TIGER}|${counts.TIE}:${pools.TIE}|${dtFeed.length}|`+dtFeed.map(b=>`${b.name}:${b.side}:${b.amt}`).join(',');
       if(sig===lastDtSig)return;
       lastDtSig=sig;
-      document.getElementById('poolD').textContent=`${dtCounts.DRAGON} • Rs ${dtPools.DRAGON.toLocaleString()}`;
-      document.getElementById('poolT').textContent=`${dtCounts.TIGER} • Rs ${dtPools.TIGER.toLocaleString()}`;
-      document.getElementById('poolTie').textContent=`${dtCounts.TIE} • Rs ${dtPools.TIE.toLocaleString()}`;
+      document.getElementById('poolD').textContent=`${counts.DRAGON} • Rs ${pools.DRAGON.toLocaleString()}`;
+      document.getElementById('poolT').textContent=`${counts.TIGER} • Rs ${pools.TIGER.toLocaleString()}`;
+      document.getElementById('poolTie').textContent=`${counts.TIE} • Rs ${pools.TIE.toLocaleString()}`;
       document.getElementById('dtLiveLabel').textContent=`LIVE TABLE BETS (${dtFeed.length})`;
       document.getElementById('dtLiveTotal').textContent='Rs '+total.toLocaleString();
       document.getElementById('dtLiveRows').innerHTML=dtFeed.map(b=>`<div class="feed-row ${b.me?'me':''}"><span>${b.name}</span><strong style="color:var(--gold);">${b.side} • Rs ${b.amt}</strong><span>${b.me?'YOU':'LIVE'}</span></div>`).join('')||'<div class="feed-empty">Waiting for bets...</div>';
     }
-    function addLiveBet(side,amt,name,isMe,animate){dtPools[side]+=amt;dtCounts[side]+=1;dtFeed.unshift({side,amt,name,me:isMe});if(animate)flyChip(amt,document.getElementById('dtChipTray'),document.getElementById(side==='DRAGON'?'zoneD':side==='TIGER'?'zoneT':'zoneTie'));}
+    function addLiveBet(side,amt,name,isMe,animate){dtFeed.unshift({side,amt,name,me:isMe});if(animate)flyChip(amt,document.getElementById('dtChipTray'),document.getElementById(side==='DRAGON'?'zoneD':side==='TIGER'?'zoneT':'zoneTie'));}
     function resetDtRound(){dtPools={DRAGON:0,TIGER:0,TIE:0};dtCounts={DRAGON:0,TIGER:0,TIE:0};dtFeed=[];lastDtSig='';['zChipD','zChipT','zChipTie'].forEach(id=>{const el=document.getElementById(id);el.textContent='';el.classList.add('hidden');});['zoneD','zoneT','zoneTie'].forEach(id=>document.getElementById(id).classList.remove('win'));}
 
     window.betDT=function(side){
@@ -1161,12 +1172,10 @@
         avRoundId=roundId;
         avCrashMult=sampleCrashPoint(roundId);
         avFeed=[];
-        avTotalPlayers=0;
-        avLivePoolRs=0;
         avBetStarted=false;
         const isRush=seededRand(roundId*13)>0.80;
-        avTargetPlayers=isRush?Math.floor(randRange(roundId*7,550,820)):Math.floor(randRange(roundId*7,300,500));
-        avBotNames=generateRoundNames(roundId,Math.min(260,avTargetPlayers),1);
+        avTargetPlayers=isRush?Math.floor(randRange(roundId*7,220,300)):Math.floor(randRange(roundId*7,140,220));
+        avBotNames=generateRoundNames(roundId,avTargetPlayers,1);
         lastFeedSig='';
         if(avStake>0&&!avCashed){avStake=0;document.getElementById('avStakeBadge').textContent='No Stake';}
         renderAvHistory(roundId);
@@ -1186,31 +1195,19 @@
       }else if(!avMega.classList.contains('hidden'))avMega.classList.add('hidden');
 
       if(isBetOpen){
-        if(!avBetStarted){
-          avBetStarted=true;
-          avTotalPlayers=1;
-          avLivePoolRs=sampleAvStake(roundId);
-        }
-        if(avTotalPlayers<avTargetPlayers){
+        if(!avBetStarted)avBetStarted=true;
+        if(lastBotAddSec!==nowSec&&avFeed.length<avBotNames.length){
+          lastBotAddSec=nowSec;
           const progress=Math.min(1,(secInRound-4)/9);
           const eased=Math.pow(progress,1.35);
-          const desired=Math.max(1,Math.floor(1+eased*(avTargetPlayers-1)));
-          if(desired>avTotalPlayers){
-            const added=desired-avTotalPlayers;
-            avTotalPlayers=desired;
-            avLivePoolRs+=added*sampleAvStake(nowMs+avTotalPlayers);
+          const desired=Math.max(1,Math.min(avBotNames.length,Math.floor(1+eased*(avBotNames.length-1))));
+          while(avFeed.length<desired){
+            const idx=avFeed.length;
+            const willCashOut=seededRand(nowSec*31+roundId+idx*7)<0.45;
+            const maxCash=Math.max(1.25,Math.min(4.8,avCrashMult-0.15));
+            const cashTarget=Number(randRange(nowSec*13+roundId+idx,1.25,maxCash).toFixed(2));
+            avFeed.push({name:avBotNames[idx],coins:sampleAvStake(roundId*503+idx*17),me:false,cashedAt:null,willCashOut,cashTarget});
           }
-        }
-      }
-      if(isBetOpen&&lastBotAddSec!==nowSec&&avFeed.length<avBotNames.length){
-        lastBotAddSec=nowSec;
-        const batch=Math.min(25,avBotNames.length-avFeed.length);
-        for(let b=0;b<batch;b++){
-          const idx=avFeed.length;
-          const willCashOut=seededRand(nowSec*31+roundId+idx*7)<0.45;
-          const maxCash=Math.max(1.25,Math.min(4.8,avCrashMult-0.15));
-          const cashTarget=Number(randRange(nowSec*13+roundId+idx,1.25,maxCash).toFixed(2));
-          avFeed.push({name:avBotNames[idx],coins:sampleAvStake(nowSec*29+roundId+idx),me:false,cashedAt:null,willCashOut,cashTarget});
         }
       }
       const autoOn=document.getElementById('autoCashChk').checked,autoTarget=Number(document.getElementById('autoCashTarget').value)||2;
@@ -1230,11 +1227,11 @@
         dtRevealed=-1;
         resetDtRound();
         const isDtRush=seededRand(roundId*17)>0.82;
-        const totalDtTarget=isDtRush?Math.floor(randRange(roundId*11,520,750)):Math.floor(randRange(roundId*11,300,500));
+        const totalDtTarget=isDtRush?Math.floor(randRange(roundId*11,200,260)):Math.floor(randRange(roundId*11,130,200));
         const dCount=Math.floor(totalDtTarget*randRange(roundId*3,0.40,0.48));
         const tCount=Math.floor(totalDtTarget*randRange(roundId*5,0.40,0.48));
-        dtTargetPlayers={DRAGON:dCount,TIGER:tCount,TIE:totalDtTarget-dCount-tCount};
-        dtBotNames=generateRoundNames(roundId,180,2);
+        dtTargetPlayers={DRAGON:dCount,TIGER:tCount,TIE:Math.max(1,totalDtTarget-dCount-tCount)};
+        dtBotNames=generateRoundNames(roundId,totalDtTarget,2);
       }
       document.getElementById('dtTimer').textContent=isCountdown?'3-2-1':isBetOpen?`BET: ${Math.ceil(14-secInRound)}s`:isBetClosedBanner?'BET CLOSED':`GAME: ${Math.ceil(30-secInRound)}s`;
       const dtMega=document.getElementById('dtMega');
@@ -1249,29 +1246,17 @@
         if(dtRevealed!==roundId){dtRevealed=roundId;revealDT(roundId);}
       }else if(!dtMega.classList.contains('hidden'))dtMega.classList.add('hidden');
 
-      if(isBetOpen){
-        const progress=Math.min(1,(secInRound-4)/9);
-        const eased=Math.pow(progress,1.35);
-        ['DRAGON','TIGER','TIE'].forEach((side,i)=>{
-          const target=dtTargetPlayers[side];
-          const startVal=i===0?1:0;
-          const desired=Math.min(target,Math.floor(startVal+eased*(target-startVal)));
-          if(desired>dtCounts[side]){
-            const added=desired-dtCounts[side];
-            dtCounts[side]=desired;
-            dtPools[side]+=added*sampleDtStake(nowMs+dtCounts[side]+i);
-          }
-        });
-      }
       if(isBetOpen&&lastDtBotAddSec!==nowSec&&dtFeed.length<dtBotNames.length){
         lastDtBotAddSec=nowSec;
-        const batch=Math.min(20,dtBotNames.length-dtFeed.length);
+        const progress=Math.min(1,(secInRound-4)/9);
+        const eased=Math.pow(progress,1.35);
+        const desired=Math.max(1,Math.min(dtBotNames.length,Math.floor(1+eased*(dtBotNames.length-1))));
         const sides=['DRAGON','TIGER','TIE'];
-        for(let b=0;b<batch;b++){
+        while(dtFeed.length<desired){
           const idx=dtFeed.length;
-          const side=sides[Math.floor(seededRand(nowSec*3+idx*11)*3)];
-          const amt=sampleDtStake(nowSec*7+roundId+idx);
-          dtFeed.unshift({side,amt,name:dtBotNames[idx],me:false});
+          const side=idx<dtTargetPlayers.DRAGON?'DRAGON':(idx<dtTargetPlayers.DRAGON+dtTargetPlayers.TIGER?'TIGER':'TIE');
+          const amt=sampleDtStake(roundId*701+idx*19);
+          dtFeed.unshift({side:sides.includes(side)?side:'DRAGON',amt,name:dtBotNames[idx],me:false});
         }
       }
       syncDtPoolsUIFast();
