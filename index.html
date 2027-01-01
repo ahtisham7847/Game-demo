@@ -87,7 +87,6 @@
     .z-pool { position:relative; z-index:2; margin-top:4px; background:rgba(0,0,0,.45); padding:2px 6px; border-radius:999px; font-size:10px; font-weight:800; }
     .z-chip { position:relative; z-index:2; margin-top:4px; background:#090514; border:1.5px dashed var(--gold); color:var(--gold); font-size:10px; font-weight:900; padding:2px 7px; border-radius:999px; }
 
-    /* UPGRADED 3-2-1-BET NOW NEON CALLOUT */
     @keyframes calloutPop {
       0% { transform:translate(-50%,-50%) scale(.45) rotate(-4deg); opacity:0; filter:blur(4px); }
       45% { transform:translate(-50%,-50%) scale(1.14) rotate(1deg); opacity:1; filter:blur(0); }
@@ -128,7 +127,6 @@
       text-shadow:0 2px 10px rgba(0,0,0,.8);
     }
 
-    /* UPGRADED DRAGON / TIGER / TIE WIN POPUP CARD */
     @keyframes winCardIn {
       0% { transform:translate(-50%,-36%) scale(.68); opacity:0; }
       55% { transform:translate(-50%,-53%) scale(1.06); opacity:1; }
@@ -394,7 +392,6 @@
     </main>
   </div>
 
-  <!-- DRAGON TIGER WIN POPUP -->
   <div id="dtWinPopup" class="dt-win-popup hidden">
     <div class="dt-win-icon" id="dtWinIcon">🐉</div>
     <div class="dt-win-kicker" id="dtWinCards">K ♥ vs 3 ♦</div>
@@ -403,7 +400,6 @@
     <div class="dt-win-payout hidden" id="dtWinPayout"></div>
   </div>
 
-  <!-- DEPOSIT MODAL -->
   <div id="modalDeposit" class="modal-bg hidden">
     <div class="modal-card">
       <div class="head-row"><strong>Easypaisa Deposit</strong><button class="back-btn" onclick="closeModals()">✕</button></div>
@@ -423,7 +419,6 @@
     </div>
   </div>
 
-  <!-- SUPPORT CHAT MODAL -->
   <div id="modalSupport" class="modal-bg hidden">
     <div class="modal-card">
       <div class="head-row"><strong>Chat Support</strong><button class="back-btn" onclick="closeModals()">✕</button></div>
@@ -435,7 +430,6 @@
     </div>
   </div>
 
-  <!-- WITHDRAW MODAL -->
   <div id="modalWithdraw" class="modal-bg hidden">
     <div class="modal-card">
       <div class="head-row"><strong>Withdraw (PKR)</strong><button class="back-btn" onclick="closeModals()">✕</button></div>
