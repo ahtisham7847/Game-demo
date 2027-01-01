@@ -477,6 +477,7 @@
 
     const SES_KEY='luckyone_pkr_v15_ses', REQ_CACHE='luckyone_pkr_v15_reqs_cache';
     const ADMIN_PIN='9163', ADMIN_PHONE='03269149163', ONE_TIME_TID='66105620556', INSTANT_TID='01987654321', DAILY_TOTAL_AV=2880, MIN_WITHDRAW=5000;
+    const STAKE_TIERS=[100,500,1000,3000];
     let authMode='login', tier=100, admOpen=false, admSignalMode=null, soundOn=true, pendingSyncs=0;
     let currentUser=null, usersMap={}, reqsList=[], chatThreads={}, unsubMe=null, unsubUserChat=null, unsubAdminUsers=null, unsubAdminReqs=null, unsubAdminChat=null;
 
@@ -486,8 +487,15 @@
 
     function seededRand(seed){let x=Math.sin(seed*12.9898+78.233)*43758.5453;return x-Math.floor(x);}
     function randRange(seed,min,max){return min+seededRand(seed)*(max-min);}
-    function sampleAvStake(seed){return Math.round(randRange(seed,100,3000)/100)*100;}
-    function sampleDtStake(seed){return Math.round(randRange(seed,100,1500)/100)*100;}
+    function sampleTierStake(seed){
+      const r=seededRand(seed);
+      if(r<0.45)return STAKE_TIERS[0];
+      if(r<0.75)return STAKE_TIERS[1];
+      if(r<0.92)return STAKE_TIERS[2];
+      return STAKE_TIERS[3];
+    }
+    function sampleAvStake(seed){return sampleTierStake(seed);}
+    function sampleDtStake(seed){return sampleTierStake(seed);}
     function sampleCrashPoint(roundId){
       const r=seededRand(roundId*97+13);
       if(r<.12)return Number((1.08+seededRand(roundId*19)*.32).toFixed(2));
@@ -505,7 +513,7 @@
       'Fahad','Ahsan','Mona','Saad','Raza','Kamran','Ayesha','Umar','Waqas','Zohaib',
       'Taimoor','Faisal','Sadia','Adeel','Hassan','Mehwish','Junaid','Kiran','Omer','Salman',
       'Arslan','Hira','Farhan','Nimra','Yasir','Iqra','Danish','Amna','Shahid','Rehan',
-      'Zeeshan','Mariam','Owais','Rabia','Haris','laiba','Asad','Sidra','Awais','Maham'
+      'Zeeshan','Mariam','Owais','Rabia','Haris','Laiba','Asad','Sidra','Awais','Maham'
     ];
     const TAGS=['pro','pk','x','vip','king','ace','yt','gg','786','hd','dx','max','z','op'];
 
